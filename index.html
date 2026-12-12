@@ -250,20 +250,6 @@ h3{font-family:var(--display);font-size:21px;line-height:1.3;font-weight:600;mar
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted)}
 .legend i{display:inline-block;width:15px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
 
-/* original hero loop figure */
-.hero-wrap{margin-top:22px}
-.loop-tabs{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;border-bottom:1px solid var(--rule);padding-bottom:12px;margin-bottom:12px}
-.loop-tabs .lead{font-family:var(--display);font-weight:600;font-size:18px;color:var(--state);padding-right:18px;border-right:1px solid var(--rule)}
-.loop-tabs button{background:none;border:0;cursor:pointer;color:var(--faint);font-size:14.5px;font-weight:500;padding:2px 0;display:flex;gap:8px;align-items:center;transition:color .15s}
-.loop-tabs button:hover{color:var(--ink-2)}
-.loop-tabs button .n{display:inline-flex;width:21px;height:21px;border-radius:50%;align-items:center;justify-content:center;font:600 11px var(--mono);border:1px solid currentColor;transition:all .15s}
-.loop-tabs button[aria-current="true"]{color:var(--ink);font-weight:600}
-.loop-tabs button[aria-current="true"] .n{background:var(--state);border-color:var(--state);color:#fff}
-#loop{width:100%;height:auto;display:block}
-#loop text{font-family:var(--sans)}
-.loopnote{font-size:14.5px;color:var(--ink-2);min-height:2.4em;margin:8px 0 0;padding-top:10px;border-top:1px solid var(--rule)}
-
-/* equations */
 .eq{font-family:var(--mono);font-size:13.5px;background:var(--panel);border-radius:10px;padding:9px 14px;overflow-x:auto;white-space:nowrap;margin:8px 0;line-height:1.65;color:var(--ink)}
 .eq-stack{display:grid;gap:8px;background:var(--panel);border:1px solid rgba(24,34,38,.05);border-radius:12px;padding:14px 18px;margin:14px 0 18px}
 .eq-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 18px}
@@ -499,13 +485,202 @@ footer{border-top:1px solid var(--rule);margin-top:64px;padding:28px 0 48px;colo
 footer .wide{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
 footer a{color:var(--muted)}
 footer a:hover{color:var(--ink)}
+/* The title and the repeated-viewing experiment */
+header{padding:38px 0 24px}
+h1{max-width:none;font-size:clamp(48px,6vw,76px);line-height:1;margin:0}
+.paper-subtitle{
+  display:block;font-size:clamp(19px,2.05vw,26px);line-height:1.17;
+  font-weight:500;letter-spacing:-.015em;margin:6px auto 18px;text-wrap:balance;
+}
+.authors{flex-direction:row;justify-content:center;gap:5px 20px;font-size:14px;flex-wrap:wrap;margin:0}
+.author-row{gap:5px 20px}
+.credits{font-size:13px;color:var(--muted);margin:4px 0 16px}
+.credits summary{cursor:pointer;width:fit-content;margin:auto}
+.credits summary:hover{color:var(--state-d)}
+.credits .affil{margin:10px 0 6px}
+.credits .author-note{margin:0}
+
+.experiment{
+  --model-ink:var(--stim-d);--model-line:var(--stim);--model-fill:var(--stim-soft);
+  display:grid;grid-template-columns:minmax(348px,1fr) minmax(0,1.29fr);
+  gap:17px 32px;padding:21px 24px 17px;margin:0;
+}
+.experiment[data-model="linear"]{--model-ink:#485661;--model-line:#596978;--model-fill:#f0f3f5}
+.experiment[data-model="spectator"]{--model-ink:var(--state-d);--model-line:var(--state);--model-fill:var(--state-soft)}
+.model-list{display:grid;gap:6px;align-content:start}
+.model-list button,.model-heading{
+  display:grid;grid-template-columns:1fr 64px 64px;align-items:center;
+  padding:0 12px;text-align:right;line-height:1.35;
+}
+.model-heading,.trace-head,.trace-key,.model-context{font-size:13px;color:var(--muted)}
+.model-heading,.trace-head{margin-bottom:4px;font-weight:500}
+.model-heading b,.trace-head b{font-size:14px}
+.model-list button{
+  background:white;border:1px solid var(--border-strong);border-radius:9px;
+  font:500 14px var(--mono);cursor:pointer;min-height:44px;
+  transition:background .15s,border-color .15s;
+}
+.model-list button:hover{background:var(--bg);border-color:var(--muted)}
+.model-list button[aria-pressed="true"]{color:var(--model-ink);background:var(--model-fill);border-color:var(--model-line)}
+.model-list button span:first-child,.model-heading b{text-align:left}
+.model-list button span:first-child{display:flex;align-items:center;gap:9px;font:600 14px var(--sans)}
+.model-list button span:first-child::before{
+  content:"";display:block;width:11px;height:11px;border-radius:50%;border:1px solid var(--faint);flex:none;
+}
+.model-list button[aria-pressed="true"] span:first-child::before{
+  background:currentColor;border-color:currentColor;box-shadow:inset 0 0 0 2px white;
+}
+.model-context{line-height:1.5;margin:5px 0 0}
+.trace{min-width:0;display:flex;flex-direction:column;justify-content:space-between}
+.trace-head,.trace-key,.experiment-foot{display:flex;gap:4px 14px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+.trace-head{line-height:1.35}
+.trace svg{display:block;width:100%;height:162px;overflow:visible;font:12px var(--mono)}
+.trace-key{justify-content:flex-start;align-items:center;gap:6px 18px;line-height:1.4;color:var(--ink-2)}
+.trace-key span::before{content:"";display:inline-block;width:21px;border-top:3px solid var(--obs);margin:0 6px 3px 0}
+.trace-key span+span::before{border-top:3px dashed var(--model-line)}
+.model-explanation{grid-column:1/-1;margin:0;border-top:1px solid var(--rule);padding-top:14px;font-size:15px;line-height:1.5;color:var(--ink-2)}
+.model-explanation b{color:var(--model-ink)}
+@media(max-width:840px){
+  .experiment{grid-template-columns:1fr;gap:16px;padding:18px}
+  .model-context{margin-top:2px}
+  .trace svg{height:150px}
+  .trace-head{margin:0 0 7px}
+  .authors{flex-direction:column}
+}
+@media(max-width:560px){
+  header{padding:28px 0 20px}
+  .paper-subtitle{font-size:clamp(17px,4.8vw,21px);margin-bottom:14px}
+  .credits{font-size:12px;margin:6px 0 13px}
+  .author-row{gap:4px 10px}
+  .authors{font-size:clamp(12px,3.3vw,14px);gap:3px}
+  .pills{gap:7px}
+  .pill{padding:7px 11px;font-size:13px}
+  .experiment{padding:14px;gap:14px}
+  .model-list button,.model-heading{padding-inline:8px;grid-template-columns:1fr 53px 53px}
+  .model-list button,.model-list button span:first-child,.model-heading b,.trace-head b{font-size:13px}
+  .model-list button span:first-child{gap:6px}
+  .model-heading,.trace-head,.model-context,.trace-key{font-size:12px}
+  .trace-head{column-gap:8px}
+  .trace svg{height:133px;font-size:11px}
+  .model-explanation{font-size:14px;padding-top:12px}
+  .experiment-foot{font-size:13px;gap:8px}
+}
+@media(max-width:365px){
+  .authors{font-size:11.5px}
+  .author-row{gap:3px 6px}
+  .experiment{padding:11px}
+  .pill{padding-inline:8px;font-size:12px;gap:4px}
+  .pills{gap:5px}
+  .model-list button,.model-heading{padding-inline:6px;grid-template-columns:1fr 48px 48px}
+  .model-list button span:first-child{font-size:12px}
+}
+
+/* Infer, predict and update */
+.world{border-top:1px solid var(--border-strong);padding:25px 0 20px}
+.world h2{font-size:clamp(31px,3.4vw,41px);line-height:1.12;margin:0 0 8px}
+.world h2 span{color:var(--state-d)}
+.world>p{margin:0 0 19px;max-width:937px;line-height:1.55;font-size:17px;text-wrap:pretty}
+.world>p:has(+p){margin-bottom:6px}
+#worldLoop{margin:0;padding:0 23px 15px}
+.world-tools,.world-steps,.world-steps button,.world-steps span,#worldPlay,.world figcaption,.trace-labels{display:flex;align-items:center}
+.world-tools{border-bottom:1px solid var(--rule);gap:18px}
+.world-steps{flex:1;gap:10px}
+.world-steps button,#worldPlay{border:none;cursor:pointer;background:none;line-height:1.35}
+.world-steps button{position:relative;justify-content:center;flex:1;padding:15px 3px;gap:10px;color:var(--ink-2)}
+.world-steps button::before,.world-steps button::after{content:"";position:absolute;inset:auto 0 -1px;height:3px;background:var(--state-soft);opacity:0}
+.world-steps button::after{background:var(--state);transform:scaleX(var(--played,1));transform-origin:left}
+.world-steps button[aria-pressed=true]::before,.world-steps button[aria-pressed=true]::after{opacity:1}
+.world-steps button:hover,.world-steps button[aria-pressed=true]{color:var(--state-d)}
+.world-steps span{font-weight:600;font-size:16px;gap:8px}
+.world-steps i{display:grid;place-items:center;border:1px solid var(--border-strong);width:22px;height:22px;border-radius:50%;font:500 12px var(--mono)}
+.world-steps button[aria-pressed=true] i{color:white;background:var(--state);border-color:var(--state)}
+.world-steps small{color:var(--muted);font-size:14px}
+.world-steps small::before{content:'→';padding-right:10px;color:#7d898c}
+.world-steps button[aria-pressed=true] small{color:var(--state)}
+#worldPlay{gap:6px;padding:10px 0;min-width:70px;justify-content:center;color:var(--muted);font-size:13px;font-weight:500}
+#worldPlay:hover{color:var(--state-d)}
+.world-plot{display:grid;grid-template-columns:minmax(0,1.64fr) minmax(0,1fr);align-items:center;gap:17px;padding:14px 0}
+.world-plot svg{width:100%;height:auto;display:block;overflow:visible}
+.world-title{font-size:14.5px;font-weight:600}
+.world-title span,.world-detail,.trace-labels{font-size:12.5px;color:var(--muted);fill:var(--muted);font-weight:400}
+.world-readout{min-width:0}
+.trace-labels{gap:4px 10px;flex-wrap:wrap}
+.trace-labels span::before{content:"";width:15px;display:inline-block;border-top:2.5px solid var(--obs);vertical-align:middle;margin-right:5px}
+.trace-labels span:nth-child(2)::before{border-color:var(--state);border-top-style:dashed}
+.trace-labels span:nth-child(3)::before{border-color:var(--state)}
+.trace-labels span:last-child::before{background:var(--obs);border:none;width:8px;height:8px;border-radius:50%}
+#worldLoop[data-stage="0"] #latentGroup>rect:not(#refreshRing),#worldLoop[data-stage="1"] #transitionGroup>rect{stroke-width:2;stroke:var(--state)}
+#worldLoop[data-stage="2"] .world-readout .world-title{color:var(--state-d)}
+.world figcaption{border-top:1px solid var(--rule);padding-top:13px;justify-content:space-between;gap:20px;color:var(--ink-2);font-size:14.5px;line-height:1.52}
+#worldNote{min-height:3.04em;max-width:710px;text-wrap:pretty}
+#testCapability{font-size:14px;font-weight:600;color:var(--state-d);white-space:nowrap;text-decoration:none}
+#testCapability:hover{text-decoration:underline}
+.repeat-example{margin:18px 0 0}
+.repeat-example summary{color:var(--state-d);font-weight:600;cursor:pointer}
+.repeat-example p:not(.model-context){margin:8px 0 15px;font-size:15px}
+@media(max-width:930px){
+ .world-steps button{gap:6px}.world-steps small{font-size:13px}.world-steps small::before{padding-right:6px}
+ .world-steps span{font-size:15px;gap:6px}
+ .trace-labels{font-size:11px;gap:4px 7px}
+ .trace-labels span::before{width:10px;margin-right:3px}
+ .world-plot{gap:10px}
+ #worldLoop{padding-inline:16px}
+}
+@media(max-width:810px){
+ .world-steps button{flex-direction:column;gap:3px;padding:10px 0}
+ .world-steps small::before{display:none}
+ .world-plot{grid-template-columns:minmax(0,1fr);gap:14px}
+ #stateDiagram{max-width:550px;margin:auto}
+ .world-readout{width:min(100%,440px);margin:auto;border-top:1px solid var(--rule);padding-top:10px}
+ .world-title{font-size:15px}
+ .to-readout{display:none}
+ .trace-labels{font-size:12px;justify-content:center;gap:5px 16px}
+ .world figcaption{flex-wrap:wrap;gap:7px}
+}
+@media(max-width:560px){
+ .world{padding:20px 0 16px}
+ .world h2{font-size:clamp(29px,7.8vw,36px);text-wrap:balance}
+ .world h2 span{display:block}
+ .world>p{font-size:15px;margin-bottom:14px}
+ #worldLoop{padding:0 12px 12px}
+ .world-steps,.world-tools{gap:4px}
+ .world-steps span{font-size:14px;gap:4px}
+ .world-steps small{font-size:12px}
+ .world-steps i{width:17px;height:17px;font-size:10px}
+ #worldPlay{min-width:32px;min-height:44px;padding:0}
+ #worldPlay span{display:none}
+ #worldPlay svg{width:18px;height:18px}
+ .world-plot{padding:10px 0 12px;gap:8px}
+ .world-readout .world-title{font-size:13px}
+ .world figcaption{font-size:14px}
+ .trace-labels{gap:4px 10px;font-size:11.5px}
+ .trace-labels span::before{width:12px;margin-right:4px}
+}
+@media(max-width:365px){
+ .world-steps i{display:none}
+ .trace-labels{gap:4px 6px;font-size:10.5px}
+ .trace-labels span::before{width:8px;margin-right:2px}
+}
+#stateDiagram.narrow .world-title,#stateDiagram.narrow #stimInput text{font-size:17px}
+#stateDiagram.narrow .world-detail{font-size:16px}
+#stateDiagram.narrow #transitionGroup>text:not(.world-detail){font-size:15px}
+#stateDiagram.narrow #latentGroup>text[font-size]{font-size:17px}
+
+#stateDiagram.narrow .to-readout{display:none}
+#worldLoop[data-stage="0"] .trace-labels span:not(:first-child),
+#worldLoop[data-stage="1"] .trace-labels span:nth-child(n+3){visibility:hidden}
+@media(min-width:811px) and (max-width:900px){
+ .trace-labels{display:grid;grid-template-columns:1fr 1fr;gap:1px 12px}
+ .trace-labels span::before{width:15px}
+}
+
 </style>
 </head>
 <body id="top">
 
 <header>
   <div class="wide">
-    <h1>State of Mind: Learning and Evaluating World Models of Naturalistic Brain Dynamics</h1>
+    <h1>State of Mind<span class="paper-subtitle">Learning and Evaluating World Models of Naturalistic Brain Dynamics</span></h1>
     <div class="authors">
       <div class="author-row">
         <span>Yuxiang Wei<sup>1,2,*</sup></span>
@@ -518,6 +693,8 @@ footer a:hover{color:var(--ink)}
         <span>Vince D. Calhoun<sup>2</sup></span>
       </div>
     </div>
+    <details class="credits">
+      <summary>Affiliations &amp; contributions</summary>
     <div class="affil">
       <div class="affil-row">
         <span><sup>1</sup>Georgia Institute of Technology</span>
@@ -528,8 +705,9 @@ footer a:hover{color:var(--ink)}
       </div>
     </div>
     <div class="author-note"><sup>*</sup>Equal contribution</div>
+    </details>
     <div class="pills">
-      <a class="pill main" href="#live"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 3.2 12.8 8l-8.3 4.8z"/></svg>Live Simulator</a>
+      <a class="pill main" href="#live"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 3.2 12.8 8l-8.3 4.8z"/></svg>Try the simulator</a>
       <a class="pill" href="https://arxiv.org/pdf/2611.28508" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 1.5h5l3 3v10H4z"/><path d="M9 1.5v3h3"/></svg>Paper</a>
       <a class="pill" href="https://github.com/yuxiangwei0808/State-of-Mind" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5.5 4 2 8l3.5 4M10.5 4 14 8l-3.5 4"/></svg>Code</a>
       <a class="pill" href="https://huggingface.co/stanjsx/Spectator" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2.5" y="3" width="11" height="10" rx="2"/><path d="M5.5 7h5M5.5 10h3.5"/></svg>Weights &amp; Scores</a>
@@ -537,6 +715,80 @@ footer a:hover{color:var(--ink)}
     </div>
   </div>
 </header>
+
+<div class="wide">
+  <div class="world" role="region" aria-labelledby="worldTitle">
+    <h2 id="worldTitle">What makes a <span>brain world model?</span></h2>
+    <p><b>Spectator</b> infers a viewer’s brain state from fMRI and learns how it evolves as the movie unfolds.</p>
+    <p><b>BrainStateBench</b> probes each model’s latent state to measure how well it captures differences between viewings, predicts the next minute of brain activity, and uses new scans to refine its predictions.</p>
+    <figure id="worldLoop" class="frame" data-stage="0">
+      <div class="world-tools">
+        <div class="world-steps" role="group" aria-label="Spectator capabilities and corresponding BrainStateBench tasks">
+          <button type="button" data-stage="0" aria-pressed="true"><span><i>1</i>Infer</span> <small>State</small></button>
+          <button type="button" data-stage="1" aria-pressed="false"><span><i>2</i>Predict</span> <small>Forecast</small></button>
+          <button type="button" data-stage="2" aria-pressed="false"><span><i>3</i>Update</span> <small>Updating</small></button>
+        </div>
+        <button id="worldPlay" type="button" aria-label="Play animation">
+          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="currentColor"><path d="M4 2L14 8 4 14Z"/></svg>
+          <span>Play</span>
+        </button>
+      </div>
+      <div class="world-plot">
+        <svg id="stateDiagram" role="img" viewBox="0 0 540 194" aria-label="Three minutes of measured fMRI feed a fast and slow latent state. A linear predictor advances the state for 40 steps under movie features.">
+          <defs>
+            <marker id="arrowWorld" markerWidth="7" markerHeight="7" refX="5.8" refY="3.5" orient="auto"><path d="M1 1L6 3.5 1 6" fill="none" stroke="#62787b" stroke-width="1.2"/></marker>
+            <marker id="arrowMovie" markerWidth="7" markerHeight="7" refX="5.8" refY="3.5" orient="auto"><path d="M1 1L6 3.5 1 6" fill="none" stroke="#bf691a" stroke-width="1.2"/></marker>
+            <clipPath id="historyReveal"><rect id="historyMask" width="157" height="194"/></clipPath>
+          </defs>
+          <g id="historyGroup">
+            <text x="0" y="21" class="world-title" fill="#2f65a8">fMRI history</text>
+            <g id="readings"></g>
+            <g id="historyInk" clip-path="url(#historyReveal)"></g>
+            <path d="M1 152v5H156v-5" fill="none" stroke="#9eb6ce"/>
+            <text x="79" y="176" text-anchor="middle" class="world-detail">3 minutes</text>
+          </g>
+          <g id="latentGroup" text-anchor="middle">
+            <text x="261" y="21" class="world-title" fill="#10686d">Latent state</text>
+            <rect id="refreshRing" x="201" y="44" width="120" height="104" rx="14" stroke="#2f65a8" stroke-width="3" fill="none" opacity="0"/>
+            <rect x="205" y="48" width="112" height="96" rx="11" stroke="#80b8ba" fill="#e5f3f3"/>
+            <path d="M205 96H317V133Q317 144 306 144H216Q205 144 205 133Z" fill="#14747a"/>
+            <text x="261" y="77" font-size="14" font-weight="600" fill="#0e585d">Fast</text>
+            <text x="261" y="125" font-size="14" font-weight="600" fill="white">Slow</text>
+            <text x="261" y="176" class="world-detail">7.5 s + 3 min</text>
+          </g>
+          <g id="transitionGroup" text-anchor="middle">
+            <g id="stimInput">
+              <text x="427" y="21" font-size="14" font-weight="600" fill="#9e5310">Movie features</text>
+              <g id="movieTokens"></g>
+              <path d="M427 48v19" stroke="#bf691a" stroke-width="1.5" marker-end="url(#arrowMovie)"/>
+            </g>
+            <rect x="365" y="72" width="124" height="48" rx="10" stroke="#14747a" stroke-width="1.5" fill="#f6fbfb"/>
+            <text x="427" y="101" font-weight="600" font-size="14" fill="#0e585d">Linear predictor</text>
+            <path id="iterate" d="M460 120V129Q460 146 442 146H412Q394 146 394 129V122" stroke="#62787b" stroke-width="1.6" fill="none" marker-end="url(#arrowWorld)"/>
+            <text x="427" y="176" id="stepCount" class="world-detail">40 steps</text>
+          </g>
+          <g id="stateBridge" stroke="#62787b" stroke-width="1.6" fill="none" marker-end="url(#arrowWorld)">
+            <path d="M325 96h30"/>
+            <path d="M497 96h34" class="to-readout"/>
+          </g>
+          <circle id="pulseState" cx="325" cy="96" r="4" fill="#14747a"/>
+        </svg>
+        <div class="world-readout">
+          <div class="world-title">Visual network <span>· mean z</span></div>
+          <svg id="activity" role="img" viewBox="0 0 330 148" aria-label="Measured activity and predictions for a held-out minute, with and without four new scans.">
+            <defs><clipPath id="drawForecast"><rect id="forecastMask" width="320" height="148"/></clipPath>
+              <clipPath id="drawUpdate"><rect id="updateMask" width="320" height="148"/></clipPath></defs>
+          </svg>
+          <div class="trace-labels"><span>Measured</span><span>Forecast</span><span>Updated</span><span>New scan</span></div>
+        </div>
+      </div>
+      <figcaption>
+        <div id="worldNote"></div>
+        <a href="#bench" id="testCapability">Explore State →</a>
+      </figcaption>
+    </figure>
+  </div>
+</div>
 
 <nav class="toc" id="toc" data-open="false" aria-label="Contents">
   <div class="toc-bar">
@@ -571,22 +823,6 @@ footer a:hover{color:var(--ink)}
 </nav>
 
 <main>
-<!-- original animated hero loop on real held-out fMRI -->
-<div class="wide hero-wrap">
-  <div class="frame" id="loopFig" style="margin-top:0">
-    <div class="loop-tabs" role="group" aria-label="World model capabilities">
-      <span class="lead">Spectator</span>
-      <button data-phase="0" aria-current="true"><span class="n">1</span>Infer</button>
-      <button data-phase="1" aria-current="false"><span class="n">2</span>Predict</button>
-      <button data-phase="2" aria-current="false"><span class="n">3</span>Update</button>
-      <button class="replay" id="loopReplay" style="margin-left:auto" aria-label="Replay animation"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9M2.5 2.5v3h3"/></svg>Replay</button>
-    </div>
-    <svg id="loop" viewBox="0 0 940 268" role="img" aria-label="Animated diagram: fMRI history is encoded into a fast and slow state, rolled forward under the movie, and corrected by new scans"></svg>
-    <p class="loopnote" id="loopNote"></p>
-  </div>
-  <p class="caption"><b>A world model of one person's brain.</b> Spectator infers a two-timescale state from 3 minutes of fMRI, rolls it forward under incoming stimuli, and updates it when new scans arrive.</p>
-</div>
-
 <section id="overview">
   <div class="col">
     <div class="sec-label">§1 Overview</div>
@@ -634,6 +870,27 @@ footer a:hover{color:var(--ink)}
         </div>
       </div>
     </div>
+  </div>
+  <div class="wide">
+    <details class="repeat-example">
+      <summary>Same viewer, same movie. What changes between viewings?</summary>
+      <p>Compare three models on the State task. A model that predicts identical activity for both viewings scores zero.</p>
+    <figure class="frame experiment" id="repeatExperiment" data-model="mirage">
+      <div class="model-list" role="group" aria-label="Choose a model to compare with measured fMRI">
+        <div class="model-heading"><b>Choose a model</b><span>fMRI <i>r</i></span><span>State</span></div>
+        <button type="button" data-key="mirage" aria-pressed="true"><span>MIRAGE · movie only</span></button>
+        <button type="button" data-key="linear" aria-pressed="false"><span>Linear forecaster</span></button>
+        <button type="button" data-key="spectator" aria-pressed="false"><span>Spectator</span></button>
+        <p class="model-context">Whole-cortex scores on Algonauts 2025.<br>Models with fMRI input use 3 minutes of history.</p>
+      </div>
+      <div class="trace">
+        <div class="trace-head"><b>Viewing 1 − Viewing 2 (z)</b><span>Visual network · one example</span></div>
+        <svg id="repeatTrace" role="img"></svg>
+        <div class="trace-key"><span>Measured</span><span id="repeatPrediction"></span></div>
+      </div>
+      <figcaption class="model-explanation" aria-live="polite" aria-atomic="true" id="repeatExplanation"></figcaption>
+    </figure>
+    </details>
   </div>
 </section>
 
@@ -926,96 +1183,12 @@ function onScroll(){
 }
 addEventListener('scroll',onScroll,{passive:true});onScroll();
 
-/* ---------- original hero loop animation on real held-out fMRI ---------- */
-const L=$('loop');
-const NOTES=['<b>Infer.</b> The encoder reads three minutes of fMRI: the newest 7.5 s become the <span class="st">fast state</span>, the whole window is summarized into the <span class="st">slow state</span>.',
- '<b>Predict.</b> The linear predictor rolls the state forward one frame at a time, driven only by incoming <span class="sm">stimuli</span>. No new fMRI is used.',
- '<b>Update.</b> When a new scan <span class="ob">arrives</span>, it passes through the encoder and refreshes the state; the forecast snaps back toward the measurement.'];
 const FIG=window.FIG,EP=FIG.episode,ST=FIG.state;
 const NETNAME={Vis:'Visual',SomMot:'Somatomotor',DorsAttn:'Dorsal attention',SalVentAttn:'Salience',Limbic:'Limbic',Cont:'Control',Default:'Default mode'};
 const NETS=EP.networks,HN=0;const colOf=(a,n)=>a.map(r=>r[n]);
 const partName=r=>{const m=r.match(/movie10\/(figures|life|bourne|wolf)(\d+)\/run-0(\d)/);if(!m)return r;return ({figures:'Hidden Figures',life:'Life',bourne:'The Bourne Supremacy',wolf:'The Wolf of Wall Street'})[m[1]]+', part '+(+m[2])+(m[3]==='2'?' (second viewing)':'');};
 const shortPart=r=>partName(r).replace(', part',' pt.').replace(' (second viewing)',', 2nd viewing');
 const mmss=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
-const histG=el('g',{},L);el('text',{x:20,y:34,'font-size':14,'font-weight':600,fill:C.ink},L).textContent='fMRI history · 3 min';
-const cells=[];
-{const blocks=[];for(let c=0;c<24;c++){const row=[];for(let r=0;r<7;r++){let s=0;for(let k=0;k<5;k++)s+=EP.history[c*5+k][r];row.push(s/5);}blocks.push(row);}
- const flat=blocks.flat(),lo=Math.min(...flat),hi=Math.max(...flat);
- for(let c=0;c<24;c++)for(let r=0;r<7;r++){const v=(blocks[c][r]-lo)/(hi-lo||1);const rc=el('rect',{x:20+c*11,y:48+r*11,width:10,height:10,rx:2,fill:`rgba(47,101,168,${0.08+0.84*v})`,opacity:.25},histG);cells.push({rc,c});}}
-el('rect',{x:20+23*11-1.5,y:46.5,width:1*11+2,height:7*11+2,rx:3,fill:'none',stroke:C.obs,'stroke-width':1.5},L);
-el('text',{x:20+23*11+5,y:142,'font-size':12,fill:C.muted,'text-anchor':'middle'},L).textContent='7.5 s';
-function arrow(x1,y1,x2,y2,id){const g=el('g',{id},L);el('line',{x1,y1,x2,y2,stroke:C.faint,'stroke-width':1.5},g);el('path',{d:`M${x2-6},${y2-4} L${x2},${y2} L${x2-6},${y2+4}`,fill:'none',stroke:C.faint,'stroke-width':1.5},g);return g;}
-arrow(290,86,322,86,'a1');
-const enc=el('rect',{x:324,y:64,width:96,height:44,rx:9,fill:'#e6f2f2',stroke:C.state,'stroke-width':1.2},L);
-el('text',{x:372,y:91,'font-size':14.5,'text-anchor':'middle',fill:C.state,'font-weight':600},L).textContent='Encoder';
-arrow(420,86,450,86,'a2');
-const fast=el('rect',{x:452,y:58,width:62,height:28,rx:6,fill:'#a8d4d6'},L),slow=el('rect',{x:452,y:86,width:62,height:28,rx:6,fill:C.state},L);
-el('text',{x:483,y:76,'font-size':12.5,'font-weight':500,'text-anchor':'middle',fill:C.ink},L).textContent='fast';
-el('text',{x:483,y:104,'font-size':12.5,'font-weight':500,'text-anchor':'middle',fill:'#fff'},L).textContent='slow';
-el('text',{x:483,y:132,'font-size':12,fill:C.muted,'text-anchor':'middle'},L).textContent='state sₜ';
-arrow(514,86,546,86,'a3');
-const pred=el('rect',{x:548,y:64,width:100,height:44,rx:9,fill:'#fff',stroke:C.ink,'stroke-width':1.1},L);
-el('text',{x:598,y:91,'font-size':14.5,'text-anchor':'middle',fill:C.ink,'font-weight':600},L).textContent='Predictor';
-el('path',{d:'M620,108 C640,135 556,135 576,108',fill:'none',stroke:C.faint,'stroke-width':1.3,'stroke-dasharray':'3 3'},L);
-el('text',{x:598,y:146,'font-size':12,'text-anchor':'middle',fill:C.muted},L).textContent='× 40 steps';
-const film=el('g',{},L);el('text',{x:598,y:24,'font-size':12.5,'font-weight':500,'text-anchor':'middle',fill:'#9e5310'},L).textContent='stimulus features';
-const filmCells=[];for(let i=0;i<7;i++){filmCells.push(el('rect',{x:556+i*12,y:32,width:10,height:14,rx:2,fill:C.stim,opacity:.25},film));}
-arrow(598,48,598,62,'a4');
-const PX0=680,PX1=925,PY0=34,PY1=178;
-el('line',{x1:PX0,y1:PY1,x2:PX1,y2:PY1,stroke:C.rule},L);
-const t0x=PX0+60;el('line',{x1:t0x,y1:PY0-6,x2:t0x,y2:PY1,stroke:C.faint,'stroke-dasharray':'3 3'},L);
-el('text',{x:t0x,y:PY1+16,'font-size':11.5,'text-anchor':'middle',fill:C.muted},L).textContent='now';
-el('text',{x:PX1,y:PY1+16,'font-size':11.5,'text-anchor':'end',fill:C.muted},L).textContent='+60 s';
-el('text',{x:PX0,y:PY0-12,'font-size':11.5,fill:C.muted},L).textContent=NETNAME[NETS[HN]]+' network, mean z';
-const hpast=colOf(EP.history,HN).slice(-13),hmeas=colOf(EP.measured,HN),hf0=colOf(EP.spectator_forecast,HN),hf4=colOf(EP.spectator_updating,HN);
-const hlim=1.1*Math.max(...[...hpast,...hmeas,...hf0,...hf4].map(Math.abs)),Y=v=>(PY0+PY1)/2-v*((PY1-PY0)/2)/hlim;
-const xs=i=>t0x+(PX1-t0x)*i/40;
-const pastPts=hpast.map((v,i)=>[PX0+(t0x-PX0)*i/12,Y(v)]);
-const nowV=hpast[12];
-const futT=[[xs(0),Y(nowV)]].concat(hmeas.map((v,i)=>[xs(i+1),Y(v)]));
-el('path',{d:pathD(pastPts),fill:'none',stroke:C.obs,'stroke-width':2.2},L);
-const futTruthP=el('path',{d:pathD(futT),fill:'none',stroke:C.obs,'stroke-width':1.6,opacity:0},L);
-const fc=[[xs(0),Y(nowV)]].concat(hf0.map((v,i)=>[xs(i+1),Y(v)]));
-const fcP=el('path',{d:pathD(fc),fill:'none',stroke:C.state,'stroke-width':2.2,'stroke-dasharray':'6 4'},L);
-const up=[[xs(0),Y(nowV)]].concat(hf4.map((v,i)=>[xs(i+1),Y(v)]));
-const upP=el('path',{d:pathD(up),fill:'none',stroke:C.state,'stroke-width':2.4},L);
-const upd=EP.reveal_steps.map(k=>k+1);
-const dots=EP.reveal_steps.map(k=>el('circle',{cx:xs(k+1),cy:Y(hmeas[k]),r:5,fill:C.obs,opacity:0},L));
-el('line',{x1:PX0,y1:206,x2:PX0+18,y2:206,stroke:C.obs,'stroke-width':2.2},L);el('text',{x:PX0+24,y:210,'font-size':11.5,fill:C.muted},L).textContent='measured';
-el('line',{x1:PX0+92,y1:206,x2:PX0+110,y2:206,stroke:C.state,'stroke-width':2.2,'stroke-dasharray':'5 3'},L);el('text',{x:PX0+116,y:210,'font-size':11.5,fill:C.muted},L).textContent='forecast';
-el('circle',{cx:PX0+184,cy:206,r:4,fill:C.obs},L);el('text',{x:PX0+192,y:210,'font-size':11.5,fill:C.muted},L).textContent='new scan';
-const stages=[{x:20,w:400,label:'1  Infer: observations → state'},{x:440,w:230,label:'2  Predict under stimuli'},{x:690,w:235,label:'3  Update with new scans'}];
-const stBars=stages.map(s=>{const g=el('g',{},L);el('rect',{x:s.x,y:226,width:s.w,height:4,rx:2,fill:C.rule},g);const f=el('rect',{x:s.x,y:226,width:0,height:4,rx:2,fill:C.state},g);
-  const t=el('text',{x:s.x,y:252,'font-size':13.5,'font-weight':500,fill:C.faint},g);t.textContent=s.label;return {f,t,w:s.w};});
-const lenFc=fcP.getTotalLength(),lenUp=upP.getTotalLength(),lenTr=futTruthP.getTotalLength();
-const DUR=[3200,3600,4200],TOT=DUR[0]+DUR[1]+DUR[2];
-let tStart=performance.now(),offset=0,raf=null;
-const tabs=[...document.querySelectorAll('.loop-tabs button[data-phase]')];
-function renderLoop(ms){
-  const t=Math.max(0,Math.min(ms,TOT));const p0=Math.min(1,t/DUR[0]),p1=Math.min(1,Math.max(0,(t-DUR[0])/DUR[1])),p2=Math.min(1,Math.max(0,(t-DUR[0]-DUR[1])/DUR[2]));
-  const phase=t<DUR[0]?0:t<DUR[0]+DUR[1]?1:2;
-  cells.forEach(({rc,c})=>rc.setAttribute('opacity',p0*24>c?1:.25));
-  const s=Math.min(1,Math.max(0,(p0-.6)/.4));fast.setAttribute('opacity',.25+.75*s);slow.setAttribute('opacity',.25+.75*Math.max(0,(p0-.8)/.2));
-  enc.setAttribute('stroke-width',phase===0&&p0>.4?2.4:1.2);pred.setAttribute('stroke-width',phase===1?2.2:1.1);
-  filmCells.forEach((f,i)=>f.setAttribute('opacity',phase>=1?(((Math.floor(p1*28)+i)%7)<4?.95:.35):.25));
-  fcP.setAttribute('stroke-dashoffset',0);fcP.style.strokeDasharray=`6 4`;
-  const drawn=p1*lenFc;fcP.setAttribute('stroke-dasharray',drawn>=lenFc?'6 4':`${drawn} ${lenFc}`);
-  fcP.setAttribute('opacity',phase>=1?(phase===2?.35:1):0);
-  futTruthP.setAttribute('stroke-dasharray',`${p2*lenTr} ${lenTr}`);futTruthP.setAttribute('opacity',phase===2?.55:0);
-  upP.setAttribute('stroke-dasharray',`${p2*lenUp} ${lenUp}`);upP.setAttribute('opacity',phase===2?1:0);
-  dots.forEach((d,i)=>d.setAttribute('opacity',phase===2&&p2>(upd[i]/40)-.01?1:0));
-  stBars[0].f.setAttribute('width',stBars[0].w*p0);stBars[1].f.setAttribute('width',stBars[1].w*p1);stBars[2].f.setAttribute('width',stBars[2].w*p2);
-  stBars.forEach((b,i)=>b.t.setAttribute('fill',i===phase?C.ink:C.faint));
-  tabs.forEach((b,i)=>b.setAttribute('aria-current',i===phase?'true':'false'));
-  $('loopNote').innerHTML=NOTES[phase];
-}
-function loopFrame(now){const t=now-tStart+offset;renderLoop(t);if(t<TOT)raf=requestAnimationFrame(loopFrame);else raf=null;}
-function playLoop(from){offset=from;tStart=performance.now();if(raf)cancelAnimationFrame(raf);if(reduce){const ends={0:TOT};ends[DUR[0]]=DUR[0]+DUR[1]-1;ends[DUR[0]+DUR[1]]=TOT;renderLoop(ends[from]??TOT);return;}raf=requestAnimationFrame(loopFrame);}
-tabs.forEach((b,i)=>b.onclick=()=>{const starts=[0,DUR[0],DUR[0]+DUR[1]];playLoop(starts[i]);});
-$('loopReplay').onclick=()=>playLoop(0);
-renderLoop(TOT);
-const lio=new IntersectionObserver(es=>{if(es[0].isIntersecting){playLoop(0);lio.disconnect();}},{threshold:.4});lio.observe($('loopFig'));
-
 /* ---------- task explorer (§2) ---------- */
 const TS=$('taskSvg');
 const TASKS={
@@ -1071,6 +1244,148 @@ seg($('taskNet'),NETS.map(k=>NETNAME[k]),0,i=>{tNet=i;drawTask();});
 document.querySelectorAll('.taskbtn').forEach(b=>b.onclick=()=>{task=b.dataset.task;document.querySelectorAll('.taskbtn').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));drawTask();});
 drawTask();
 
+/* Animated explanation using the same held-out episode as the benchmark explorer. */
+function setupWorld(){
+  const root=$('worldLoop'), diagram=$('stateDiagram'), chart=$('activity');
+  const steps=[...root.querySelectorAll('button[data-stage]')];
+  const control=$('worldPlay'),link=$('testCapability');
+  const stages=[
+    ['State','<b>Infer.</b> Spectator combines the last 7.5 seconds of fMRI with three minutes of context to estimate the viewer’s current <span class="st">latent state</span>.'],
+    ['Forecast','<b>Predict.</b> The <span class="sm">movie</span> drives 40 steps of prediction in latent space. A frozen linear probe reads out one minute of brain activity without new scans.'],
+    ['Updating','<b>Update.</b> Four new <span class="ob">fMRI scans</span> arrive during the minute. After each one, Spectator revises its latent state and continues predicting.']
+  ];
+  const glyphs={
+    Play:'M4 2L14 8 4 14Z',Resume:'M4 2L14 8 4 14Z',Pause:'M3 2H7V14H3ZM9 2H13V14H9Z',
+    Replay:'M2 2V7H7L5 5A4.5 4.5 0 1 1 3.6 9H1.7A6.4 6.4 0 1 0 3.7 3.7Z'
+  };
+  function setControl(label){
+    control.querySelector('path').setAttribute('d',glyphs[label]);
+    control.querySelector('span').textContent=label;
+    control.setAttribute('aria-label',label+' animation');
+    control.title=label+' animation';
+  }
+  const path=(parent,d,stroke,width,attrs={})=>el('path',{d,stroke,'stroke-width':width,fill:'none','stroke-linejoin':'round',...attrs},parent);
+  const text=(x,y,value,anchor='middle')=>{
+    el('text',{x,y,'text-anchor':anchor,fill:C.muted,'font-size':12},chart).textContent=value;
+  };
+  const history=$('readings'),ink=$('historyInk');
+  // Seven network means on a common scale. The converging lines indicate encoding.
+  const bound=Math.max(...EP.history.flat().map(Math.abs));
+  EP.networks.forEach((net,n)=>{
+    const mid=41+n*16;
+    const points=EP.history.map((r,i)=>[i*156/(EP.history.length-1),mid-9*r[n]/bound]);
+    const d=pathD(points);
+    path(history,d,'#bdd0e6',1.2);
+    path(ink,d,C.obs,1.35);
+    const y=points.at(-1)[1];
+    path(history,'M156 '+y+' C177 '+y+' 181 96 204 96','#a4bcc6',1);
+    path(ink,'M156 '+y+' C177 '+y+' 181 96 204 96',C.state,1.15,{opacity:.7});
+  });
+  const tokens=Array.from({length:9},(_,i)=>el('rect',{x:371+13*i,y:31,width:10,height:13,rx:2,fill:C.stim},$('movieTokens')));
+  const measured=colOf(EP.measured,HN),base=colOf(EP.spectator_forecast,HN),updated=colOf(EP.spectator_updating,HN);
+  const X=i=>26+i*289/40,Y=v=>64-107*v;
+  for(const v of [-.5,0,.5]){
+    path(chart,'M26 '+Y(v)+'H315',v===0?'#d5dddf':C.rule,1);
+    text(21,Y(v)+4,v===0?'0':v<0?'−.5':'.5','end');
+  }
+  for(const i of [0,10,20,30,40])text(X(i),138,i===0?'now':'+'+Math.round(i*EP.tr)+' s',i===0?'start':i===40?'end':'middle');
+  const trace=series=>pathD(series.map((v,i)=>[X(i+1),Y(v)]));
+  path(chart,trace(measured),C.obs,1.9,{opacity:.78});
+  const forecast=path(chart,trace(base),C.state,2.2,{'stroke-dasharray':'5 3','clip-path':'url(#drawForecast)'});
+  path(chart,trace(updated),C.state,2.5,{'clip-path':'url(#drawUpdate)'});
+  const dots=EP.reveal_steps.map(k=>el('circle',{cx:X(k+1),cy:Y(measured[k]),r:4.9,fill:C.obs,stroke:'#fff','stroke-width':1.6},chart));
+  const head=el('circle',{r:3.8,fill:C.state},chart);
+  const turn=$('iterate'),arc=turn.getTotalLength(),pulse=$('pulseState');
+  const widths=()=> {
+    const narrow=diagram.clientWidth<465;
+    diagram.setAttribute('viewBox',narrow?'0 0 364 166':'0 0 540 194');
+    const transform=(id,t)=>$(id).setAttribute('transform',narrow?t:'');
+    transform('historyGroup','translate(0 -3) scale(.72 .9)');
+    transform('latentGroup','translate(-6 -3) scale(.72 .9)');
+    transform('transitionGroup','translate(-18 -3) scale(.76 .9)');
+    transform('stateBridge','translate(-20 -3) scale(.76 .9)');
+    diagram.classList.toggle('narrow',narrow);
+  };
+  new ResizeObserver(widths).observe(diagram);
+  widths();
+  const seconds=[4,5,6],start=[0,4,9],end=15;
+  let time=0,frame=0,last=0,phase=-1,played=false,manual=false;
+  function render(t){
+    time=Math.min(end,t);
+    const i=time<4?0:time<9?1:2;
+    const p=(time-start[i])/seconds[i];
+    if(i!==phase){
+      phase=i;
+      root.dataset.stage=i;
+      steps.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
+      $('worldNote').innerHTML=stages[i][1];
+      link.textContent='Explore '+stages[i][0]+' →';
+    }
+    steps[i].style.setProperty('--played',p);
+    $('historyMask').setAttribute('width',i===0?Math.min(205,12+235*p):205);
+    const count=i===1?Math.min(40,Math.ceil(40*p)):40;
+    $('stepCount').textContent=i===1&&p<.999?'Step '+Math.max(1,count)+' / 40':'40 steps';
+    const point=turn.getPointAtLength(arc*((p*4)%1));
+    pulse.setAttribute('transform',diagram.classList.contains('narrow')?'translate(-18 -3) scale(.76 .9)':'');
+    pulse.setAttribute('cx',point.x);pulse.setAttribute('cy',point.y);
+    pulse.setAttribute('opacity',i===1&&p<.999?1:0);
+    tokens.forEach((rect,k)=>rect.setAttribute('opacity',i===1?(k===count%9?1:.42):.72));
+    // Held-out observations remain visible for comparison. Only the four dots are fed back.
+    const step=i===0?0:p*40;
+    forecast.setAttribute('opacity',i===2?.48:1);
+    $('forecastMask').setAttribute('width',i===2?330:X(step));
+    $('updateMask').setAttribute('width',i===2?X(step):0);
+    let refresh=0;
+    dots.forEach((dot,j)=>{
+      const age=step-(EP.reveal_steps[j]+1);
+      const visible=i===2&&age>=0;
+      const intensity=visible?Math.max(0,1-age/4):0;
+      dot.setAttribute('opacity',visible?1:0);
+      dot.setAttribute('r',4.9+3*intensity);
+      refresh=Math.max(refresh,intensity);
+    });
+    $('refreshRing').setAttribute('opacity',refresh);
+    head.setAttribute('opacity',step>=1&&step<39.95?1:0);
+    head.setAttribute('cx',X(Math.floor(step)));
+    head.setAttribute('cy',Y((i===2?updated:base)[Math.max(0,Math.floor(step)-1)]));
+  }
+  function pause(){
+    cancelAnimationFrame(frame);frame=0;
+    setControl(time===end?'Replay':'Resume');
+  }
+  function tick(now){
+    render(time+Math.min(.1,(now-last)/1000));last=now;
+    if(time<end)frame=requestAnimationFrame(tick);else pause();
+  }
+  function play(){
+    played=true;
+    if(time>=end)render(0);
+    last=performance.now();setControl('Pause');frame=requestAnimationFrame(tick);
+  }
+  steps.forEach((b,i)=>b.onclick=()=>{
+    manual=true;pause();render(i===2?end:start[i+1]-.0001);setControl('Replay');
+  });
+  control.onclick=()=>{
+    if(frame){manual=true;pause();return;}
+    if(time===end||manual&&control.title==='Replay animation')render(0);
+    manual=false;play();
+  };
+  link.onclick=()=>{
+    manual=true;if(frame)pause();
+    $('taskModel').firstElementChild.click();
+    $('taskNet').firstElementChild.click();
+    document.querySelector('.taskbtn[data-task="'+stages[phase][0].toLowerCase()+'"]').click();
+  };
+  render(end);setControl('Replay');
+  const observer=new IntersectionObserver(([entry])=>{
+    if(entry.isIntersecting&&entry.intersectionRatio>=.35){
+      if(!manual&&!reduce&&(!played||time<end)&&!frame)play();
+    }else if(frame)pause();
+  },{threshold:[0,.35]});
+  observer.observe(root);
+}
+setupWorld();
+
 /* ---------- decomposition (§3) ---------- */
 const LEADS=[1.5,7.5,15,30,60],SHARE=[95,71,56,24,13];let leadIdx=0,dNet=0;
 const cv=$('decompCanvas'),ctx=cv.getContext('2d');
@@ -1106,6 +1421,68 @@ const MODELS_ALG=[{n:'TRIBE v2',f:'so',s:[[4.2,0,4.1],[4.2,0,4.1],[4.2,0,4.1]],r
  {n:'Linear forecaster',s:[[10.4,1.4,14.7],[11.6,2.6,14.8],[11.6,2.6,12.7]],r:.294},{n:'IPSID',s:[[8.5,.9,12.4],[8.7,1.2,12.5],[8.7,1.2,12.5]],r:.243},
  {n:'NeuroWorld',s:[[8.9,.2,13.7],[9.2,.4,14.4],[8.3,.4,13.4]],r:.239},{n:'BrainVista',s:[[5.0,-.4,8.4],[6.4,.2,10.2],[6.6,.2,10.3]],r:.220},
  {n:'Spectator',s:[[11.5,1.1,16.9],[15.0,4.5,19.8],[16.0,5.5,20.3]],r:.349,ours:1}];
+/* Repeated viewing example. The rows share the leaderboard's 180 s results.
+   The plot uses a single held-out example, just like the benchmark explorer. */
+function setupRepeat(){
+  const panel=$('repeatExperiment'), chart=$('repeatTrace');
+  const choices=[...panel.querySelectorAll('button[data-key]')];
+  const names={mirage:'MIRAGE',linear:'Linear forecaster',spectator:'Spectator'};
+  const explanations={
+    mirage:'<b>MIRAGE ranks second in fMRI correlation.</b> It sees the same movie twice, so it predicts exactly the same response both times.',
+    linear:'<b>The linear forecaster scores lower on correlation than MIRAGE.</b> Yet it uses recent fMRI to predict some of the difference between viewings.',
+    spectator:'<b>Spectator leads on both measures.</b> Its State score more than doubles the best baseline (5.5% vs. 2.6%). Most of the difference remains unexplained.'
+  };
+  const network=ST.networks.indexOf('Vis');
+  const measured=colOf(ST.measured_difference,network);
+  const series=key=>colOf(ST[key+'_difference'],network);
+  const limit=Math.max(.5,...measured.map(Math.abs),...choices.flatMap(b=>series(b.dataset.key).map(Math.abs)))*1.12;
+  function draw(){
+    const key=panel.dataset.model, predicted=series(key);
+    const w=chart.clientWidth,h=chart.clientHeight;
+    if(!w||!h)return;
+    const left=36,right=w-14,mid=(h-18)/2;
+    const x=seconds=>left+(right-left)*seconds/60;
+    const y=value=>mid-(mid-6)*value/limit;
+    chart.replaceChildren();
+    chart.setAttribute('viewBox',`0 0 ${w} ${h}`);
+    chart.setAttribute('aria-label',`Difference in visual network activity over one minute. Measured activity varies between viewings. ${names[key]} predicts ${key==='mirage'?'no difference':'a difference that is largest early in the minute'}.`);
+    const label=(px,py,t,anchor)=>el('text',{x:px,y:py,fill:C.muted,'text-anchor':anchor},chart).textContent=t;
+    for(const v of [.5,0,-.5]){
+      el('line',{x1:left,x2:right,y1:y(v),y2:y(v),stroke:v===0?'#bdc9cb':C.rule},chart);
+      label(left-7,y(v)+4,v<0?'−0.5':String(v),'end');
+    }
+    for(const sec of [0,15,30,45,60])label(x(sec),h-5,sec+' s',sec===0?'start':sec===60?'end':'middle');
+    function line(values,stroke,dash){
+      const d=pathD(values.map((v,i)=>[x((i+1)*EP.tr),y(v)]));
+      el('path',{d,fill:'none',stroke,'stroke-width':dash?2.8:2.3,'stroke-linejoin':'round','stroke-dasharray':dash||'none'},chart);
+    }
+    line(measured,C.obs);
+    line(predicted,'var(--model-line)','7 4');
+  }
+  function select(key){
+    panel.dataset.model=key;
+    for(const b of choices)b.setAttribute('aria-pressed',String(b.dataset.key===key));
+    $('repeatPrediction').textContent=names[key]+' prediction';
+    $('repeatExplanation').innerHTML=explanations[key];
+    draw();
+  }
+  for(const b of choices){
+    const key=b.dataset.key;
+    const model=MODELS_ALG.find(m=>m.n===names[key]);
+    const r=model.r.toFixed(3),state=model.s[2][1].toFixed(1)+'%';
+    b.setAttribute('aria-label',b.innerText+', fMRI correlation '+r+', State '+state);
+    for(const value of [r,state]){
+      const cell=document.createElement('span');
+      cell.textContent=value;
+      b.appendChild(cell);
+    }
+    b.addEventListener('click',()=>select(key));
+  }
+  select(panel.dataset.model);
+  new ResizeObserver(draw).observe(chart);
+}
+setupRepeat();
+
 const MODELS_HCP=[{n:'TRIBE v2',f:'so',s:[null,null,[2.6,0,2.5]],r:.094},{n:'MIRAGE',f:'so',s:[null,null,[3.6,0,3.4]],r:.121},
  {n:'Linear forecaster',s:[null,null,[6.2,5.1,11.6]],r:.157},{n:'IPSID',s:[null,null,[4.7,5.0,12.8]],r:.143},
  {n:'NeuroWorld',s:[null,null,[1.8,2.5,13.1]],r:.109},{n:'BrainVista',s:[null,null,[1.0,1.6,3.1]],r:.055},
