@@ -1,0 +1,113 @@
+.review{display:flex;align-items:center;justify-content:center;gap:18px;font:500 13px/1.3 var(--sans);background:var(--state-soft);color:var(--state-d);padding:8px 10px}
+.review a,.questions a,.quick a{color:var(--state-d);text-underline-offset:3px}
+.review a{border-left:1px solid #14747a55;padding-left:18px}
+.toc-inline{gap:0;margin-right:0}
+.toc-inline a{font-size:14px;border-radius:0;padding:9px}
+.toc-inline a[aria-current=true]{background:none;box-shadow:inset 0 -2px var(--state)}
+.toc-bar{justify-content:space-between}
+.questions{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin:28px auto 34px;max-width:850px}
+.questions article{border-top:2px solid var(--state);padding-top:14px}
+.questions article+article{border-color:var(--obs)}
+.questions strong{color:var(--state-d);font:600 13px var(--mono);text-transform:uppercase;letter-spacing:.075em}
+.questions article+article :is(strong,a){color:var(--obs)}
+.questions h3,#cite h3{font:550 26px/1.15 var(--display);margin:12px 0}
+.questions p,.quick p,.simNotes p{font-size:16px;line-height:1.55;margin:6px 0 15px}
+.questions a{font-weight:650;text-decoration:none}
+.questions a:hover{text-decoration:underline}
+.questions p:last-child{margin-bottom:0}
+main .seg,main .seg button{border-radius:8px}
+main .mini,main .legend,main .caption,main .sim-mode-note,main .simnow,main .simbox h4,main .sim-clip,main .simtog,main .act span{font-size:14px;line-height:1.5}
+main .seg button{font-size:14px;min-height:34px}
+main .tchip span,main .brain-hint,main .cmap,main .rowlbl,main .replay{font-size:13px}
+main .simbox{background:none;border:0;padding:0;border-radius:0}
+main .simbox+.simbox{border-top:1px solid var(--rule);padding-top:14px}
+main .simbox .seg button{padding:5px 8px;font-size:13px}
+main .simbox summary{font-size:13px;color:var(--muted);padding-bottom:0}
+main .simcol{min-width:0}
+main .brainwrap .simbar .seg button{font-size:13px;padding:4px 8px}
+#sim button:disabled{cursor:default;opacity:.55}
+.guideTop,.shares,.ticks{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.guideTop{font-size:16px;line-height:1.4;font-weight:600}
+.quiet,#viewer button{border:0;background:transparent;color:var(--state-d);font-size:14px;font-weight:600;padding:7px 0;cursor:pointer;flex:none}
+.quiet:hover{text-decoration:underline}
+#experiments,.comparison{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 18px}
+#experiments button{padding:11px 6px;border:1px solid #14747a60;background:#f6fbfa;border-radius:8px;color:var(--state-d);font-size:15px;font-weight:600;cursor:pointer}
+#experiments button:hover{background:var(--state-soft)}
+#experiments button[aria-pressed=true]{background:var(--state-d);color:white}
+#guidePanel{margin:0 0 18px;background:var(--state-soft);border-radius:10px;padding:12px 18px}
+#guidePanel .guideTop{font-size:15px;font-weight:450}
+.comparison{font-size:14px;line-height:1.5;color:var(--muted);margin:10px 0 6px}
+.comparison b{display:block;font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums}
+.comparison div:last-child b{color:var(--state-d)}
+#guideProgress,#lead{display:block;width:100%;accent-color:var(--state);height:7px}
+#guideStatus,#parcelInfo{font-size:14px;line-height:1.45;margin:8px 0 0;color:#425456}
+#sim:is(:fullscreen,.expanded){width:100%;height:100%;overflow:auto;background:var(--bg,#fff);padding:0 max(14px,calc((100vw - 1220px)/2)) 24px;border:0;border-radius:0;overscroll-behavior:contain}
+#sim.expanded{position:fixed;inset:0;z-index:500}
+#sim:is(:fullscreen,.expanded)>.guideTop{position:sticky;background:var(--bg,#fff);top:0;z-index:20;padding-block:8px}
+#sim:is(:fullscreen,.expanded) .simgrid{grid-template-columns:295px minmax(0,1fr);gap:25px}
+#sim:is(:fullscreen,.expanded) #simBrain{height:clamp(360px,50vh,720px)}
+html.locked,html:has(#viewer[open]){overflow:hidden}
+#lead{height:26px;cursor:pointer;margin:12px 0 0}
+#seconds{color:var(--state-d);font:600 16px var(--mono)}
+.ticks{font:13px var(--mono);color:var(--muted);margin-bottom:24px}
+#area,#spatial{width:100%;display:block}
+.shares{font-size:17px;line-height:1.4;font-weight:650;color:var(--state-d);margin:20px 0 12px;flex-wrap:wrap}
+#shareA{color:var(--stim-d)}
+#spatial{cursor:crosshair;max-width:316px;margin:9px auto}
+.spatial{text-align:center}
+.mapScale{display:flex;justify-content:center;align-items:center;gap:10px;font:13px var(--mono)}
+.mapScale i{background:linear-gradient(90deg,#cf7722,#fbf8ec,#14747a);width:50%;height:10px;border-radius:5px}
+#timeline>.mini{margin:20px 0 0}
+#example,.quick details,.simNotes{border-top:1px solid var(--rule);margin-top:14px}
+#example summary,.quick summary,.simNotes summary,.simbox summary{cursor:pointer;font-size:16px;font-weight:600;padding:15px 0 5px;color:var(--state-d)}
+#where .col:nth-of-type(3){margin-top:46px}
+.quick{margin-bottom:42px}
+.quick pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--panel);padding:14px;border-radius:8px;font:13px/1.7 var(--mono);margin:8px 0 0}
+.enlarge{border:0;background:white;display:block;position:relative;width:100%;padding:0;cursor:zoom-in}
+.enlarge span{position:absolute;right:6px;top:5px;font-size:13px;background:white;border:1px solid var(--rule);padding:4px 8px;border-radius:6px;color:var(--state-d);opacity:0}
+.enlarge:hover span,.enlarge:focus-visible span{opacity:1}
+#viewer{margin:auto;border:0;border-radius:12px;width:96vw;max-width:96vw;padding:12px 16px 16px}
+#viewer::backdrop{background:#102326cc}
+#viewer div{display:flex;justify-content:space-between}
+#viewer section{padding:0;margin:0;overflow:auto;max-height:76dvh}
+#viewer img{width:100%;max-height:75dvh;object-fit:contain;cursor:zoom-in}
+#viewer img.zoom{width:max(155%,1250px);max-width:none;max-height:none;cursor:zoom-out}
+@media(max-width:820px){
+  #sim:is(:fullscreen,.expanded) .simgrid,.simgrid{grid-template-columns:minmax(0,1fr)}
+  .simcol:last-child{order:-1}
+  #sim:is(:fullscreen,.expanded) #simBrain{height:min(50vh,90vw)}
+}
+@media(max-width:660px){
+  .questions{grid-template-columns:1fr;gap:24px}
+  .questions h3{font-size:24px}
+  #experiments{grid-template-columns:1fr;gap:6px}
+  #experiments button{padding:9px}
+  .guideTop{font-size:14px;gap:6px;flex-wrap:wrap}
+  #guidePanel{padding:10px}
+  .comparison{font-size:12px;gap:4px}
+  .comparison b{font-size:clamp(14px,4vw,18px)}
+  .shares{font-size:15px}
+  #seconds{font-size:14px}
+  .review{font-size:12px;gap:10px}
+  .review a{padding-left:10px}
+  main .simbox .seg button{padding-inline:6px}
+  main .brainwrap .simbar .seg button{font-size:12px;padding-inline:5px}
+  #simRow{justify-content:center}
+  .quick pre{font-size:12px}
+}
+
+#sim{scroll-margin-top:58px}
+#sim:has(#guidePanel:not([hidden])) .simcol:first-child .simbox:nth-child(2){display:none}
+@media(max-width:660px){
+  #metricSeg,#sim:has(#guidePanel:not([hidden])) #experiments{display:grid;grid-template-columns:1fr 1fr;width:100%}
+  #sim:has(#guidePanel:not([hidden])) #experiments{grid-template-columns:repeat(3,1fr);margin:7px 0;gap:4px}
+  #sim:has(#guidePanel:not([hidden])) #experiments button{font-size:13px;line-height:1.25;padding:6px 3px;text-wrap:balance}
+  #guideInstruction{flex:1;min-width:140px;font-size:13px}
+  #guideStatus{font-size:12px}
+  #guidePanel{margin-bottom:10px}
+  .comparison{margin-top:6px}
+  #sim .brain-heading{padding-top:6px;gap:4px}
+  #sim .simbar{gap:4px;padding:7px 5px 0}
+  #sim .brainwrap .simbar .seg button{min-height:28px}
+  #metricSeg button{font-size:13px}
+}
