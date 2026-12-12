@@ -198,12 +198,18 @@ h3{font-family:var(--display);font-size:21px;line-height:1.3;font-weight:600;mar
   font:600 11px var(--mono);letter-spacing:.09em;text-transform:uppercase;
   color:var(--state-d);margin:0 0 10px;
 }
-.findings ol{margin:0;padding:0;list-style:none;display:grid;gap:9px}
+.findings ol{margin:0;padding:0;list-style:none;display:grid;gap:16px}
 .findings li{
   display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:baseline;
   font-size:14.5px;line-height:1.55;color:var(--ink-2);
 }
 .findings li .fn{font:600 12px var(--mono);color:var(--state)}
+.findings li b{display:block;margin-bottom:3px;font-size:15.5px;line-height:1.4;text-wrap:pretty}
+.findings li span:last-child{text-wrap:pretty}
+@media(max-width:480px){
+  .findings{padding:16px 13px}
+  .findings li{grid-template-columns:17px 1fr}
+}
 
 /* figure frames & controls */
 .frame{
@@ -253,10 +259,23 @@ h3{font-family:var(--display);font-size:21px;line-height:1.3;font-weight:600;mar
 .legend i{display:inline-block;width:15px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
 
 .eq{font-family:var(--mono);font-size:13.5px;background:var(--panel);border-radius:10px;padding:9px 14px;overflow-x:auto;white-space:nowrap;margin:8px 0;line-height:1.65;color:var(--ink)}
-.eq-stack{display:grid;gap:8px;background:var(--panel);border:1px solid rgba(24,34,38,.05);border-radius:12px;padding:14px 18px;margin:14px 0 18px}
-.eq-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 18px}
-.eq-row code{font-family:var(--mono);font-size:14px;color:var(--ink);font-weight:500}
-.eq-row span{font-size:13px;color:var(--muted)}
+@font-face{
+  font-family:"Spectator Math";
+  src:url("spectator-math.woff2") format("woff2");
+  font-display:swap;
+}
+#model math{font-family:"Spectator Math","Cambria Math",math;font-weight:400;letter-spacing:normal}
+#model p math{font-size:1.06em}
+.eq-stack{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:0 18px;margin:14px 0 18px}
+.eq-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:15px 0}
+.eq-row+.eq-row{border-top:1px solid var(--rule)}
+.eq-row math{font-size:22px;color:var(--ink)}
+@media(max-width:620px){
+  .eq-stack{padding-inline:12px}
+  .eq-row{flex-direction:column;align-items:flex-start;gap:10px}
+  .eq-row math{font-size:clamp(16px,5.25vw,22px)}
+}
+.eq-row span{font-size:14px;color:var(--ink-2)}
 
 /* task explorer */
 .tasks{display:grid;grid-template-columns:224px minmax(0,1fr);gap:22px}
@@ -857,9 +876,9 @@ h1{max-width:none;font-size:clamp(48px,6vw,76px);line-height:1;margin:0}
     <div class="findings" aria-label="Key findings">
       <div class="findings-title">Key findings · Algonauts 2025</div>
       <ol>
-        <li><span class="fn">01</span><span><b>Output correlation can hide a missing brain state.</b> MIRAGE reaches <i>r</i> = 0.320 from the stimulus alone and scores 0% on State.</span></li>
-        <li><span class="fn">02</span><span><b>A linear world model leads on all three tasks.</b> With 180 s of history, Spectator scores 5.5% on State, 16.0% on Forecast and 20.3% on Updating. The best competing State score is 2.6%.</span></li>
-        <li><span class="fn">03</span><span><b>The balance shifts from state to stimulus.</b> The latent state accounts for 95% of the two components’ combined variance at 1.5 s and 13% at 60 s. Across the minute, state improves accuracy more than stimulus in 59% of cortical parcels.</span></li>
+        <li><span class="fn">01</span><span><b>A model can predict brain activity without tracking the viewer’s state.</b> A model that saw only the movie ranked second at matching recorded brain activity. It predicted the same response both times a person watched a scene, even when their brain activity differed.</span></li>
+        <li><span class="fn">02</span><span><b>Spectator’s linear world model outperformed all six baselines.</b> With three minutes of fMRI, Spectator captured differences between viewings most accurately. It also made the best forecasts for the next minute, both with and without new scans.</span></li>
+        <li><span class="fn">03</span><span><b>Brain state improves forecasts across the cortex.</b> In 59% of cortical regions, knowing the viewer’s starting brain state improved predictions more than knowing what came next in the movie.</span></li>
       </ol>
     </div>
   </div>
@@ -869,13 +888,40 @@ h1{max-width:none;font-size:clamp(48px,6vw,76px);line-height:1;margin:0}
   <div class="col">
     <div class="sec-label">§2 Spectator</div>
     <h2>How Spectator predicts in latent space</h2>
-    <p>Spectator encodes the last 7.5 s of fMRI into a <span class="st">fast state</span> f<sub>t</sub>, pools 3 minutes via learned lags into a <span class="st">slow state</span> u<sub>t</sub>, and advances s<sub>t</sub> = [f<sub>t</sub>; u<sub>t</sub>] linearly under multimodal stimulus features.</p>
+    <p>Spectator encodes the last 7.5 s of fMRI into a <span class="st">fast state</span> <math><msub><mi>f</mi><mi>t</mi></msub></math> and pools three minutes of fast states into a <span class="st">slow state</span> <math><msub><mi>u</mi><mi>t</mi></msub></math>. It combines them into a latent state <math><msub><mi>s</mi><mi>t</mi></msub><mo>=</mo><mo>[</mo><msub><mi>f</mi><mi>t</mi></msub><mo>;</mo><msub><mi>u</mi><mi>t</mi></msub><mo>]</mo></math> and uses movie features to predict how that state evolves.</p>
     <div class="eq-stack" role="group" aria-label="Spectator equations">
-      <div class="eq-row"><code>f<sub>t</sub> = W<sub>f</sub> [x<sub>t−4</sub>; …; x<sub>t</sub>] + b<sub>f</sub></code><span>fast state · last 7.5 s</span></div>
-      <div class="eq-row"><code>u<sub>t,i</sub> = Σ<sub>ℓ</sub> w<sub>iℓ</sub> f<sub>t−ℓ,i</sub></code><span>slow state · 180 s learned lags</span></div>
-      <div class="eq-row"><code>ŝ<sub>t+1</sub> = ŝ<sub>t</sub> + W [ŝ<sub>t</sub>; ā<sub>t+1</sub>; 1]</code><span>linear latent rollout</span></div>
+      <div class="eq-row">
+        <math>
+          <msub><mi>f</mi><mi>t</mi></msub><mo>=</mo>
+          <msub><mi>W</mi><mi>f</mi></msub>
+          <mo>[</mo><msub><mi>x</mi><mrow><mi>t</mi><mo>−</mo><mn>4</mn></mrow></msub><mo>;</mo>
+          <mo>…</mo><mo>;</mo><msub><mi>x</mi><mi>t</mi></msub><mo>]</mo>
+          <mo>+</mo><msub><mi>b</mi><mi>f</mi></msub>
+        </math>
+        <span>Fast state · last 7.5 s</span>
+      </div>
+      <div class="eq-row">
+        <math>
+          <msub><mi>u</mi><mrow><mi>t</mi><mo>,</mo><mi>i</mi></mrow></msub><mo>=</mo>
+          <msub><mo>∑</mo><mi>ℓ</mi></msub>
+          <msub><mi>w</mi><mrow><mi>i</mi><mi>ℓ</mi></mrow></msub><mspace width="0.16em"/>
+          <msub><mi>f</mi><mrow><mi>t</mi><mo>−</mo><mi>ℓ</mi><mo>,</mo><mi>i</mi></mrow></msub>
+        </math>
+        <span>Slow state · learned lags over 3 min</span>
+      </div>
+      <div class="eq-row">
+        <math>
+          <msub><mover accent="true"><mi>s</mi><mo>^</mo></mover><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub>
+          <mo>=</mo><msub><mover accent="true"><mi>s</mi><mo>^</mo></mover><mi>t</mi></msub>
+          <mo>+</mo><mi>W</mi><mo>[</mo>
+          <msub><mover accent="true"><mi>s</mi><mo>^</mo></mover><mi>t</mi></msub><mo>;</mo>
+          <msub><mover accent="true"><mi>a</mi><mo>¯</mo></mover><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub>
+          <mo>;</mo><mn>1</mn><mo>]</mo>
+        </math>
+        <span>Linear latent rollout</span>
+      </div>
     </div>
-    <p>Spectator learns by predicting 40 future latent states. Its training target comes from a moving average of the encoder (JEPA). Once the encoder is frozen, ridge regression gives a closed-form solution for W.</p>
+    <p>Spectator learns by predicting 40 future latent states. Its training target comes from a moving average of the encoder (JEPA). Once the encoder is frozen, ridge regression gives a closed-form solution for <math><mi>W</mi></math>.</p>
   </div>
   <div class="wide">
     <figure class="img-frame"><img src="../assets/fig2.webp" alt="Figure 2 of the paper: Spectator architecture and training" width="990" height="590" style="width:100%;max-width:780px;margin:0 auto"></figure>
