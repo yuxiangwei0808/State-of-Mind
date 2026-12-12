@@ -167,20 +167,22 @@ const meas=new Float32Array(P),pred=new Float32Array(P),stP=new Float32Array(P),
 const prev={meas:new Float32Array(P),pred:new Float32Array(P),st:new Float32Array(P),stim:new Float32Array(P)};
 const cur={meas,pred,st:stP,stim:stimP};
 let clip=0,pos=0,step=0,lastScan=0,swapAt=-99,movie=true,hist=[],fcast=null,lastStepMs=0,autoScan=true;
+// Keep the plotted history, but only score predictions made under the current settings.
+let scoreStart=0;
 const drive=(c,j)=>clips[c].drive.subarray(j*N,(j+1)*N);
 const measured=(c,j)=>clips[c].me.subarray((HIST+j)*P,(HIST+j+1)*P);
 function savePrev(){for(const k in prev)prev[k].set(cur[k]);}
 function maps(){
-  meas.set(measured(clip,Math.max(0,pos-1)));
+  meas.set(measured(clip,pos-1));
   E.read(E.s,pred,true);
   E.read(E.xs,stP,false);
   for(let p=0;p<P;p++)stimP[p]=pred[p]-stP[p];
 }
 function regionMean(a,r){const key=REG[r||region];let s=0,n=0;for(let p=0;p<P;p++)if(NET[p]===key){s+=a[p];n++;}return s/n;}
-function reset(){clip=0;pos=0;step=0;lastScan=0;swapAt=-99;hist=[];fcast=null;movie=true;setTog('simMovie',false);
+function reset(){pendingCut=null;clip=0;pos=0;step=0;acc=0;scoreStart=0;lastScan=0;swapAt=-99;hist=[];fcast=null;movie=true;setTog('simMovie',false);
   E.loadHistory(clips[0].me,0);meas.set(clips[0].me.subarray((HIST-1)*P,HIST*P));E.read(E.s,pred,true);E.read(E.xs,stP,false);
   for(let p=0;p<P;p++)stimP[p]=pred[p]-stP[p];
-  savePrev();pressClip(0);updateReadouts();requestForecast();}
+  savePrev();pressClip(0);updateReadouts();refreshForecast();}
 function tick(){
   savePrev();
   if(pos>=clips[clip].frames-FUT-5){
@@ -200,30 +202,32 @@ function tick(){
   if(autoScan&&step-lastScan>=8){scan(false);maps();hist[hist.length-1].scan=true;}
   updateReadouts();requestForecast();}
 function scan(manual){E.scan(measured(clip,pos-1));lastScan=step;
-  if(manual){maps();savePrev();if(hist.length){const h=hist[hist.length-1];h.pred=regionMean(pred);h.scan=true;}updateReadouts();requestForecast();}
+  if(manual){scoreStart=step;swapAt=-99;maps();savePrev();if(hist.length){const h=hist[hist.length-1];h.pred=regionMean(pred);h.scan=true;}updateReadouts();refreshForecast();}
   const fl=$('simFlash');fl.classList.add('on');setTimeout(()=>fl.classList.remove('on'),60);}
 function swapMind(){
-  E.loadHistory(clips[clip].other,pos);lastScan=step;swapAt=step;maps();savePrev();
+  scoreStart=step;E.loadHistory(clips[clip].other,pos);lastScan=step;swapAt=step;maps();savePrev();
   if(hist.length){hist[hist.length-1].swap=true;hist[hist.length-1].pred=regionMean(pred);}
-  updateReadouts();requestForecast();}
+  updateReadouts();refreshForecast();}
 
 /* ---------- forecast worker ---------- */
 const workerSrc=`let L,N;onmessage=e=>{const m=e.data;if(m.init){L=m.L;N=m.N;return;}
 const t0=performance.now();const x=Float32Array.from(m.x),t=new Float32Array(N),out=new Float32Array(m.drives.length/N);
 for(let k=0;k<out.length;k++){const o=k*N;for(let i=0;i<N;i++){let a=x[i]+m.drives[o+i];const r=i*N;for(let j=0;j<N;j++)a+=L[r+j]*x[j];t[i]=a;}x.set(t);let s=m.rb;for(let j=0;j<N;j++)s+=m.rv[j]*x[j];out[k]=s;}
-postMessage({id:m.id,out,ms:performance.now()-t0});};`;
+postMessage({id:m.id,from:m.from,out,ms:performance.now()-t0});};`;
 let worker=null,busy=false,reqId=0,rv=null,rb=0;
 function regionReadout(){const key=REG[region],v=new Float32Array(N);let n=0,b=0;for(let p=0;p<P;p++)if(NET[p]===key){n++;b+=W.b[p];for(let j=0;j<N;j++)v[j]+=W.P[p*N+j];}for(let j=0;j<N;j++)v[j]/=n;rv=v;rb=b/n;}
 function initWorker(){try{worker=new Worker(URL.createObjectURL(new Blob([workerSrc],{type:'text/javascript'})));
-  worker.onmessage=e=>{busy=false;if(e.data.id!==reqId)return;fcast={from:step,vals:Array.from(e.data.out)};$('simFc').textContent=e.data.ms.toFixed(0)+' ms';};
+  worker.onmessage=e=>{busy=false;if(e.data.id!==reqId){requestForecast();return;}fcast={from:e.data.from,vals:Array.from(e.data.out)};$('simFc').textContent=e.data.ms.toFixed(0)+' ms';};
   worker.postMessage({init:true,L:W.L,N});}catch(err){worker=null;$('simFc').textContent='n/a';}}
+// A worker may still be forecasting the previous inputs when a control changes.
+function refreshForecast(){fcast=null;reqId++;requestForecast();}
 function requestForecast(){if(!worker||busy)return;const d=new Float32Array(FUT*N);let c=clip,j=pos;
   for(let k=0;k<FUT;k++){
     if(j>=clips[c].frames){const nxt=(c+1)%clips.length;c=clips[nxt].loaded?nxt:c;j=0;}
     if(movie&&clips[c].loaded)d.set(drive(c,j),k*N);
     j++;
   }
-  busy=true;reqId++;worker.postMessage({id:reqId,x:E.s,drives:d,rv,rb});}
+  busy=true;reqId++;worker.postMessage({id:reqId,from:step,x:E.s,drives:d,rv,rb});}
 
 /* ---------- UI ---------- */
 function setTog(id,v){$(id).setAttribute('aria-pressed',v?'true':'false');}
@@ -238,34 +242,34 @@ function mmss(s){return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2
 function pressClip(i){[...clipsEl.children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j?'true':'false'));$('simNow').textContent=clips[i].label;}
 let pendingCut=null;
 function cutTo(i,auto){
-  if(i===clip&&!auto)return;
+  if(i===clip&&!auto){pendingCut=null;return;}
   if(!clips[i].loaded){
     pendingCut=i;
     const btn=clipsEl.children[i];
     if(btn)btn.dataset.loading='true';
     loadClip(i).then(()=>{
       if(btn)delete btn.dataset.loading;
-      if(pendingCut===i){pendingCut=null;clip=i;pos=0;pressClip(i);requestForecast();}
+      if(pendingCut===i)cutTo(i);
     }).catch(()=>{if(btn)delete btn.dataset.loading;});
     return;
   }
-  pendingCut=null;clip=i;pos=0;pressClip(i);if(!auto)requestForecast();
+  pendingCut=null;clip=i;pos=0;scoreStart=step;pressClip(i);
+  if(!auto){updateReadouts();refreshForecast();}
 }
 function setMode(isAuto){
-  autoScan=!!isAuto;
+  if(autoScan!==isAuto)scoreStart=step;
+  autoScan=isAuto;
   pressSeg($('simMode'),autoScan?0:1);
-  const lbl=$('simScoreLbl');
-  if(lbl)lbl.textContent=autoScan?'Updating score (1 min)':'Forecast score (1 min)';
   const note=$('simModeNote');
   if(note)note.textContent=autoScan
     ?'Auto-feeds 1 real fMRI scan every ~12 s (closed-loop)'
     :'No incoming scans — open-loop rollout from stimuli + initial state';
   updateReadouts();
 }
-$('simMovie').onclick=()=>{movie=!movie;setTog('simMovie',!movie);updateReadouts();requestForecast();};
+$('simMovie').onclick=()=>{movie=!movie;scoreStart=step;setTog('simMovie',!movie);updateReadouts();refreshForecast();};
 $('simScan').onclick=()=>scan(true);
 $('simSwap').onclick=swapMind;
-seg($('simMode'),['Updating (4/min)','Forecast (open)'],0,i=>setMode(i===0));
+seg($('simMode'),['Updating','Forecast (open)'],0,i=>setMode(i===0));
 let speed=1,paused=false,visible=true;
 const speedSeg=$('simSpeed');
 seg(speedSeg,['1× real time','4×','10×'],0,i=>{speed=[1,4,10][i];});
@@ -277,7 +281,7 @@ const regSeg=$('simRegion');
 function selectRegion(t,idx){
   region=t;
   if(idx!==undefined)pressSeg(regSeg,idx);
-  regionReadout();hist.forEach(h=>{h.meas=NaN;h.pred=NaN;});fcast=null;requestForecast();
+  regionReadout();hist.forEach(h=>{h.meas=NaN;h.pred=NaN;});refreshForecast();
 }
 seg(regSeg,REG_KEYS,0,(i,t)=>selectRegion(t));
 let rowB='pred';
@@ -300,8 +304,11 @@ function updateReadouts(){
   let ma=0,mb=0;for(let p=0;p<P;p++){ma+=meas[p];mb+=pred[p];}ma/=P;mb/=P;let sab=0,saa=0,sbb=0;
   for(let p=0;p<P;p++){const a=meas[p]-ma,b=pred[p]-mb;sab+=a*b;saa+=a*a;sbb+=b*b;}
   $('simR').textContent=(sab/Math.sqrt(saa*sbb+1e-12)).toFixed(2);
-  const recent=hist.slice(-FUT);let se=0,ref=0;recent.forEach(h=>{se+=h.se;ref+=h.ref;});
-  $('simSkill').textContent=recent.length>=10?(100*(1-se/ref)).toFixed(1)+'%':'–';
+  const recent=hist.slice(-FUT).filter(h=>h.t>scoreStart);
+  let se=0,ref=0;recent.forEach(h=>{se+=h.se;ref+=h.ref;});
+  const elapsed=Math.round(recent.length*TR);
+  $('simScoreLbl').textContent=(autoScan?'Updating':'Forecast')+' score · '+elapsed+' s';
+  $('simSkill').textContent=recent.length<10?'Collecting…':ref>0?(100*(1-se/ref)).toFixed(1)+'%':'–';
   const swapped=swapAt===lastScan&&step-swapAt<40;
   $('simSince').textContent=((step-lastScan)*TR).toFixed(1)+' s'+(swapped?' (swap)':'');
   let vs=0,va=0;for(let p=0;p<P;p++){vs+=stP[p]*stP[p];const a=stimP[p]-W.b[p];va+=a*a;}const sh=Math.round(100*vs/(vs+va+1e-12));
@@ -349,7 +356,7 @@ const rows=[],allMeshes=[];
 for(let r=0;r<2;r++){const row=[];for(let h=0;h<2;h++){const {g,cx}=hemiGeom(h),col=new Float32Array(NVH*3);g.setAttribute('color',new THREE.BufferAttribute(col,3));
   const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true}));m.userData={h,r,cx,col};scene.add(m);row.push(m);allMeshes.push(m);}rows.push(row);}
 let yaw=0,pitch=0;
-function placeMeshes(){rows.forEach((row,r)=>{const y=r===0?122:-122;row.forEach(m=>{const h=m.userData.h;m.rotation.order='YXZ';
+function placeMeshes(){rows.forEach((row,r)=>{const y=r===0?143:-143;row.forEach(m=>{const h=m.userData.h;m.rotation.order='YXZ';
   if(view===0){m.rotation.set(pitch,(h===0?Math.PI/2:-Math.PI/2)+yaw,0);m.position.set(h===0?-120:120,y,0);}
   else if(view===1){m.rotation.set(pitch,(h===0?-Math.PI/2:Math.PI/2)+yaw,0);m.position.set(h===0?-120:120,y,0);}
   else{m.rotation.set(Math.PI/2+pitch,yaw,0,'XYZ');m.position.set(m.userData.cx*.95,y,0);}});});}
@@ -441,27 +448,27 @@ function colorize(row,vals){for(const m of row){const h=m.userData.h,col=m.userD
 {let s=0;const a=clips[0].me;for(let i=0;i<a.length;i++)s+=Math.abs(a[i]);cscale=2*s/a.length;$('simCmapLbl').textContent='± '+cscale.toFixed(2)+' z';}
 const lerpA=new Float32Array(P),lerpB=new Float32Array(P);
 function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;
-  const tf=2*Math.tan(camera.fov*Math.PI/360);camera.position.z=Math.max(455/(tf*camera.aspect),470/tf);camera.updateProjectionMatrix();
-  $('simLblB').style.top=(h/2+10)+'px';sizeChart();}
+  const tf=2*Math.tan(camera.fov*Math.PI/360);camera.position.z=Math.max(490/(tf*camera.aspect),550/tf);camera.updateProjectionMatrix();
+  sizeChart();}
 window.addEventListener('resize',resize);
 
 /* ---------- screen ---------- */
 const scr=$('simScreen'),sx=scr.getContext('2d');
 let frac=0;
-function drawScreen(){const W2=scr.width,H=scr.height,c=clips[clip],ch=c.feature_change;sx.fillStyle='#13181a';sx.fillRect(0,0,W2,H);
+function drawScreen(){const frame=Math.max(0,pos-1+frac),W2=scr.width,H=scr.height,c=clips[clip],ch=c.feature_change;sx.fillStyle='#13181a';sx.fillRect(0,0,W2,H);
   sx.fillStyle='#f3f2ed';sx.font='600 38px "Newsreader", Georgia, serif';sx.textAlign='left';sx.fillText(c.label.replace(/,? part.*| \(part.*\)/,''),24,56);
-  sx.fillStyle='#9ea7aa';sx.font='500 24px "Inter", -apple-system, sans-serif';sx.fillText(`${c.genre} · ${mmss(c.start_seconds+(pos-1+frac)*TR)}`,24,94);
+  sx.fillStyle='#9ea7aa';sx.font='500 24px "Inter", -apple-system, sans-serif';sx.fillText(`${c.genre} · ${mmss(c.start_seconds+frame*TR)}`,24,94);
   const x0=24,x1=W2-24,y1=H-60,y0=130,bw=(x1-x0)/ch.length;
   for(let i=0;i<ch.length;i++){const hgt=(y1-y0)*ch[i],on=i<pos;sx.fillStyle=movie?(on?CLIPCOL[clip%CLIPCOL.length]:'#364042'):'#272e30';sx.fillRect(x0+i*bw,y1-hgt,Math.max(1,bw-1),hgt);}
-  const px=x0+(pos-1+frac)*bw;sx.fillStyle='#fff';sx.fillRect(px,y0-6,2,y1-y0+12);
+  const px=x0+frame*bw;sx.fillStyle='#fff';sx.fillRect(px,y0-6,2,y1-y0+12);
   sx.fillStyle='#949ea1';sx.font='500 20px "JetBrains Mono", ui-monospace, monospace';sx.fillText('stimulus-feature change per frame',24,H-22);
   if(!movie){sx.fillStyle='rgba(19,24,26,.78)';sx.fillRect(0,0,W2,H);sx.fillStyle='#fff';sx.textAlign='center';sx.font='600 30px "Inter", sans-serif';sx.fillText('Stimulus input off',W2/2,H/2-8);sx.fillStyle='#c9d0d2';sx.font='400 21px "Inter", sans-serif';sx.fillText('the stimulus term is zero',W2/2,H/2+26);}
-  $('simTime').textContent=((pos-1+frac)*TR).toFixed(0)+' s';}
+  $('simTime').textContent=(frame*TR).toFixed(0)+' s';}
 
 /* ---------- chart (with scan, swap, and movie-off markers) ---------- */
 const ch=$('simChart'),cx2=ch.getContext('2d');
 function sizeChart(){const d=Math.min(2,devicePixelRatio||1);ch.width=ch.clientWidth*d;ch.height=ch.clientHeight*d;cx2.setTransform(d,0,0,d,0,0);}
-function drawChart(){const W2=ch.clientWidth,H=ch.clientHeight,pl=34,pr=8,pt=18,pb=24;cx2.clearRect(0,0,W2,H);
+function drawChart(){const W2=ch.clientWidth,H=ch.clientHeight,pl=34,pr=20,pt=18,pb=24;cx2.clearRect(0,0,W2,H);
   const span=FUT+FUT,X=k=>pl+(W2-pl-pr)*(k+FUT)/span;
   const vals=[...hist.map(h=>h.meas),...hist.map(h=>h.pred),...(fcast?fcast.vals:[])].filter(Number.isFinite);const lim=Math.max(.2,...vals.map(Math.abs))*1.1,Y=v=>pt+(H-pt-pb)*(.5-v/(2*lim));
   cx2.font='11px "JetBrains Mono", ui-monospace, monospace';cx2.lineWidth=1;
@@ -486,10 +493,10 @@ function drawChart(){const W2=ch.clientWidth,H=ch.clientHeight,pl=34,pr=8,pt=18,
   const line=(pts,color,w,dash)=>{cx2.strokeStyle=color;cx2.lineWidth=w;cx2.setLineDash(dash||[]);cx2.beginPath();let on=false;pts.forEach(([x,y])=>{if(!Number.isFinite(y)){on=false;return;}on?cx2.lineTo(x,y):cx2.moveTo(x,y);on=true;});cx2.stroke();cx2.setLineDash([]);};
   line(hist.map(h=>[X(h.t-step+frac),Y(h.meas)]),COL.obs,2);
   line(hist.map(h=>[X(h.t-step+frac),Y(h.pred)]),COL.ink,1.5);
-  if(fcast&&hist.length){const off=fcast.from-step;const last=hist[hist.length-1].pred;line([[X(off+frac),Y(Number.isFinite(last)?last:fcast.vals[0])]].concat(fcast.vals.map((v,i)=>[X(off+i+1+frac),Y(v)])),COL.state,1.8,[5,4]);}
+  if(fcast&&hist.length){const off=fcast.from-step;const last=hist[hist.length-1+off]?.pred;line([[X(off+frac),Y(Number.isFinite(last)?last:fcast.vals[0])]].concat(fcast.vals.map((v,i)=>[X(off+i+1+frac),Y(v)])),COL.state,1.8,[5,4]);}
   cx2.strokeStyle=COL.ink;cx2.globalAlpha=.4;cx2.beginPath();cx2.moveTo(now,pt);cx2.lineTo(now,H-pb);cx2.stroke();cx2.globalAlpha=1;
   cx2.fillStyle=COL.muted;cx2.textAlign='left';cx2.fillText(region+' network, mean z',pl+4,11);
-  cx2.textAlign='right';cx2.fillText((movie?'past minute  |  next minute':'past minute  |  stimulus off'),W2-pr,11);}
+  if(W2>=430){cx2.textAlign='right';cx2.fillText((movie?'past minute  |  next minute':'past minute  |  stimulus off'),W2-pr,11);}}
 
 /* ---------- loop ---------- */
 let acc=0,last=performance.now(),fpsN=0,fpsT=0;
