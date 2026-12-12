@@ -91,10 +91,17 @@ class SpectatorEngine{
     this.xs.set(s);}
   loadHistory(frames,first){
     const h=frames.subarray(first*P,(first+HIST)*P),Wf=this.W.Wf,bf=this.W.bf;
+    // Reuse the fixed prefix when replaying a guided experiment.
+    if(!this.prefixes)this.prefixes=new WeakMap();
+    if(first===0&&this.prefixes.has(frames)){
+      this.buf.set(h);this.head=this.fhead=0;
+      this.fasts.set(this.prefixes.get(frames));this.encode();return;
+    }
     this.buf.set(h);this.head=0;
     for(let e=4;e<HIST;e++){
       const w=h.subarray((e-4)*P,(e+1)*P),o=(e-4)*NF;
       for(let i=0;i<NF;i++){let a=bf[i];const r=i*5*P;for(let j=0;j<5*P;j++)a+=Wf[r+j]*w[j];this.fasts[o+i]=a;}}
+    if(first===0)this.prefixes.set(frames,this.fasts.slice());
     this.fhead=0;this.encode();}
   read(s,out,bias){const Pm=this.W.P,b=this.W.b;for(let p=0;p<P;p++){let a=bias?b[p]:0;const r=p*N;for(let j=0;j<N;j++)a+=Pm[r+j]*s[j];out[p]=a;}}
   advance(x,d){const L=this.W.L,t=this.tmp;for(let i=0;i<N;i++){let a=x[i]+(d?d[i]:0);const r=i*N;for(let j=0;j<N;j++)a+=L[r+j]*x[j];t[i]=a;}x.set(t);}
@@ -199,6 +206,7 @@ function tick(){
   maps();
   let se=0,ref=0;const mu=clips[clip].mean;for(let p=0;p<P;p++){const e=pred[p]-meas[p],r=meas[p]-mu[p];se+=e*e;ref+=r*r;}
   hist.push({t:step,meas:regionMean(meas),pred:regionMean(pred),clip,scan:false,swap:false,movie,se,ref});if(hist.length>FUT+1)hist.shift();
+  if(guide)scoreGuide(se,ref);
   if(autoScan&&step-lastScan>=8){scan(false);maps();hist[hist.length-1].scan=true;}
   updateReadouts();requestForecast();}
 function scan(manual){E.scan(measured(clip,pos-1));lastScan=step;
@@ -273,7 +281,7 @@ seg($('simMode'),['Updating','Forecast (open)'],0,i=>setMode(i===0));
 let speed=1,paused=false,visible=true;
 const speedSeg=$('simSpeed');
 seg(speedSeg,['1× real time','4×','10×'],0,i=>{speed=[1,4,10][i];});
-function togglePause(){paused=!paused;setTog('simPause',paused);$('simPause').textContent=paused?'Resume':'Pause';}
+function togglePause(){if($('simPause').disabled)return;paused=!paused;setTog('simPause',paused);$('simPause').textContent=paused?'Resume':'Pause';}
 $('simPause').onclick=togglePause;
 $('simReset').onclick=()=>{reset();setMode(true);};
 let region='Visual';
@@ -287,16 +295,17 @@ seg(regSeg,REG_KEYS,0,(i,t)=>selectRegion(t));
 let rowB='pred';
 const rowSeg=$('simRow');
 function setRowMode(i){
-  rowB=['pred','st','stim'][i];
+  rowB=['pred','st','stim','error'][i];
   pressSeg(rowSeg,i);
-  $('simRowName').textContent=['Prediction','State term','Stimulus term'][i];
+  $('simRowName').textContent=['Prediction','State term','Stimulus term','Error'][i];
   $('simRowSub').textContent=[
     'Spectator rollout',
     'inferred brain state carried forward (no stimulus)',
-    'stimulus-driven component since the last scan'
+    'stimulus-driven component since the last scan',
+    'prediction − measured'
   ][i];
 }
-seg(rowSeg,['Prediction','State','Stimulus'],0,setRowMode);
+seg(rowSeg,['Prediction','State','Stimulus','Error'],0,setRowMode);
 let view=0;
 seg($('simView'),['Lateral','Medial','Dorsal'],0,i=>{view=i;yaw=0;pitch=0;placeMeshes();});
 
@@ -309,7 +318,11 @@ function updateReadouts(){
   const elapsed=Math.round(recent.length*TR);
   $('simScoreLbl').textContent=(autoScan?'Updating':'Forecast')+' score · '+elapsed+' s';
   $('simSkill').textContent=recent.length<10?'Collecting…':ref>0?(100*(1-se/ref)).toFixed(1)+'%':'–';
-  const swapped=swapAt===lastScan&&step-swapAt<40;
+  if(guide){
+    $('simScoreLbl').textContent='Experiment · '+Math.round(step*TR)+' s';
+    $('simSkill').textContent=$('trialScore').textContent;
+  }
+  const swapped=swapAt===lastScan&&step-swapAt<=40;
   $('simSince').textContent=((step-lastScan)*TR).toFixed(1)+' s'+(swapped?' (swap)':'');
   let vs=0,va=0;for(let p=0;p<P;p++){vs+=stP[p]*stP[p];const a=stimP[p]-W.b[p];va+=a*a;}const sh=Math.round(100*vs/(vs+va+1e-12));
   $('simShare').textContent=sh+'% / '+(100-sh)+'%';$('simShS').style.flexBasis=sh+'%';$('simShA').style.flexBasis=(100-sh)+'%';
@@ -318,6 +331,7 @@ function updateReadouts(){
   if(badge){
     if(swapped){badge.textContent='Swapped state · sub-02 history';badge.dataset.kind='warn';badge.hidden=false;}
     else if(!movie){badge.textContent='Stimulus input off · state-only rollout';badge.dataset.kind='amber';badge.hidden=false;}
+    else if(guide&&guide.kind==='scan'){badge.textContent=guide.n+' of 4 scans revealed';badge.dataset.kind='teal';badge.hidden=false;}
     else if(!autoScan){badge.textContent='Open-loop Forecast · no incoming scans';badge.dataset.kind='teal';badge.hidden=false;}
     else{badge.hidden=true;}
   }
@@ -335,9 +349,9 @@ window.addEventListener('keydown',e=>{
   const tag=(e.target&&e.target.tagName)||'';
   if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT')return;
   const active=simHover||(simRoot&&simRoot.contains(document.activeElement));
-  if(!active)return;
+  if(!active||e.target.closest('input,button,summary,a'))return;
   if(e.code==='Space'){e.preventDefault();togglePause();}
-  else if(e.key==='s'||e.key==='S'){e.preventDefault();scan(true);}
+  else if(!guide&&(e.key==='s'||e.key==='S')){e.preventDefault();scan(true);}
 });
 
 /* ---------- cortex + raycasting ---------- */
@@ -451,6 +465,7 @@ function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)ret
   const tf=2*Math.tan(camera.fov*Math.PI/360);camera.position.z=Math.max(490/(tf*camera.aspect),550/tf);camera.updateProjectionMatrix();
   sizeChart();}
 window.addEventListener('resize',resize);
+new ResizeObserver(resize).observe(canvas);
 
 /* ---------- screen ---------- */
 const scr=$('simScreen'),sx=scr.getContext('2d');
@@ -498,13 +513,74 @@ function drawChart(){const W2=ch.clientWidth,H=ch.clientHeight,pl=34,pr=20,pt=18
   cx2.fillStyle=COL.muted;cx2.textAlign='left';cx2.fillText(region+' network, mean z',pl+4,11);
   if(W2>=430){cx2.textAlign='right';cx2.fillText((movie?'past minute  |  next minute':'past minute  |  stimulus off'),W2-pr,11);}}
 
+// Compare interventions and the untouched model from one fixed origin.
+let guide=null;
+const interventions={
+  swap:['Swapped','Start from viewer 02’s history. Both forecasts predict viewer 01 watching the same clip.'],
+  off:['No stimulus','Set the movie input to zero. Both forecasts start from viewer 01’s history.'],
+  scan:['Four scans','Reveal four scans about 12 seconds apart. Each can affect later predictions.']
+};
+function guideControls(kind){
+  for(const b of $('experiments').children)b.setAttribute('aria-pressed',b.dataset.guide===kind);
+  for(const b of document.querySelectorAll('#simClips button,#simMode button,#simSwap,#simScan,#simMovie,#simReset'))b.disabled=!!kind;
+  $('guidePanel').hidden=!kind;
+  $('simPause').disabled=false;
+}
+function playAt(i){
+  speedSeg.children[i].click();
+  if(paused)togglePause();
+}
+window.runGuide=kind=>{
+  guide=null;
+  guideControls(kind);
+  reset();
+  setMode(false);
+  if(kind==='scan')$('simModeNote').textContent='Four scans revealed during this minute.';
+  guide={kind,n:0,baseline:E.s.slice(),out:new Float32Array(P),controlError:0,trialError:0,ref:0};
+  if(kind==='swap')swapMind();
+  if(kind==='off'){movie=false;setTog('simMovie',true);refreshForecast();}
+  [$('trialLabel').textContent,$('guideInstruction').textContent]=interventions[kind];
+  $('guideProgress').value=0;
+  $('guideStatus').textContent='Comparing forecasts for one minute of a single clip…';
+  for(const id of ['baseScore','trialScore','diffScore'])$(id).textContent='–';
+  playAt(2);
+  if(!document.fullscreenElement&&!simRoot.classList.contains('expanded'))simRoot.scrollIntoView({block:'start',behavior:'instant'});
+  updateReadouts();
+};
+$('free').onclick=()=>{
+  guide=null;guideControls(null);reset();setMode(true);playAt(0);
+};
+function scoreGuide(se,ref){
+  const g=guide;
+  E.advance(g.baseline,drive(clip,pos-1));
+  E.read(g.baseline,g.out,true);
+  for(let p=0;p<P;p++)g.controlError+=(g.out[p]-meas[p])**2;
+  g.trialError+=se;g.ref+=ref;
+  // Score this prediction before allowing a scan to influence future steps.
+  if(g.kind==='scan'&&window.FIG.episode.reveal_steps.includes(step-1)){
+    scan(false);
+    g.n++;
+    hist[hist.length-1].scan=true;
+  }
+  const base=100*(1-g.controlError/g.ref),trial=100*(1-g.trialError/g.ref),diff=trial-base;
+  $('guideProgress').value=step;
+  $('baseScore').textContent=base.toFixed(1)+'%';
+  $('trialScore').textContent=trial.toFixed(1)+'%';
+  $('diffScore').textContent=(diff>0?'+':'')+diff.toFixed(1)+' pp';
+  if(step===40){
+    acc=0;savePrev();togglePause();$('simPause').disabled=true;
+    $('guideStatus').textContent='Complete · 59.6 s · one clip · pp = percentage points';
+  }
+}
+
 /* ---------- loop ---------- */
 let acc=0,last=performance.now(),fpsN=0,fpsT=0;
 function frame(now){const dt=Math.min(.25,(now-last)/1000);last=now;
   if(visible){
-    if(!paused){acc+=dt*speed;let n=0;while(acc>=TR&&n<4){acc-=TR;tick();n++;}if(acc>=TR)acc=0;}
-    frac=acc/TR;const f=reduceMotion?1:frac,pB=prev[rowB],cB=cur[rowB];
+    if(!paused){acc+=dt*speed;let n=0;while(!paused&&acc>=TR&&n<4){acc-=TR;tick();n++;}if(acc>=TR)acc=0;}
+    frac=acc/TR;const f=reduceMotion?1:frac,pB=prev[rowB]||prev.pred,cB=cur[rowB]||cur.pred;
     for(let p=0;p<P;p++){lerpA[p]=prev.meas[p]+(meas[p]-prev.meas[p])*f;lerpB[p]=pB[p]+(cB[p]-pB[p])*f;}
+    if(rowB==='error')for(let p=0;p<P;p++)lerpB[p]-=lerpA[p];
     if(rowB==='stim')for(let p=0;p<P;p++)lerpB[p]-=W.b[p];
     colorize(rows[0],lerpA);colorize(rows[1],lerpB);renderer.render(scene,camera);drawScreen();drawChart();
     if(hoverParcel>=0)renderTip();
@@ -513,7 +589,9 @@ function frame(now){const dt=Math.min(.25,(now-last)/1000);last=now;
   requestAnimationFrame(frame);}
 const io=new IntersectionObserver(es=>{visible=es[0].isIntersecting;last=performance.now();},{threshold:.05});
 io.observe($('sim'));
-regionReadout();initWorker();reset();resize();
+regionReadout();initWorker();resize();
+$('expandSim').hidden=false;
+if(window.pendingGuide)window.runGuide(window.pendingGuide);else reset();
 requestAnimationFrame(t=>{last=t;frame(t);});
 };
 })();

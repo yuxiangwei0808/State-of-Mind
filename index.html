@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://yuxiangwei0808.github.io/State-of-Mind/">
 <title>State of Mind: Learning and Evaluating World Models of Naturalistic Brain Dynamics</title>
 <meta name="description" content="BrainStateBench tests whether brain world models track an individual's state; Spectator is a linear latent world model that does—and runs live in your browser.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314747a'/%3E%3Ccircle cx='12' cy='16' r='5.5' fill='%23faf9f5'/%3E%3Ccircle cx='20' cy='16' r='5.5' fill='%23cf7722' fill-opacity='.92'/%3E%3C/svg%3E">
@@ -196,12 +197,18 @@ h3{font-family:var(--display);font-size:21px;line-height:1.3;font-weight:600;mar
   font:600 11px var(--mono);letter-spacing:.09em;text-transform:uppercase;
   color:var(--state-d);margin:0 0 10px;
 }
-.findings ol{margin:0;padding:0;list-style:none;display:grid;gap:9px}
+.findings ol{margin:0;padding:0;list-style:none;display:grid;gap:16px}
 .findings li{
   display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:baseline;
   font-size:14.5px;line-height:1.55;color:var(--ink-2);
 }
 .findings li .fn{font:600 12px var(--mono);color:var(--state)}
+.findings li b{display:block;margin-bottom:3px;font-size:15.5px;line-height:1.4;text-wrap:pretty}
+.findings li span:last-child{text-wrap:pretty}
+@media(max-width:480px){
+  .findings{padding:16px 13px}
+  .findings li{grid-template-columns:17px 1fr}
+}
 
 /* figure frames & controls */
 .frame{
@@ -251,10 +258,23 @@ h3{font-family:var(--display);font-size:21px;line-height:1.3;font-weight:600;mar
 .legend i{display:inline-block;width:15px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
 
 .eq{font-family:var(--mono);font-size:13.5px;background:var(--panel);border-radius:10px;padding:9px 14px;overflow-x:auto;white-space:nowrap;margin:8px 0;line-height:1.65;color:var(--ink)}
-.eq-stack{display:grid;gap:8px;background:var(--panel);border:1px solid rgba(24,34,38,.05);border-radius:12px;padding:14px 18px;margin:14px 0 18px}
-.eq-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 18px}
-.eq-row code{font-family:var(--mono);font-size:14px;color:var(--ink);font-weight:500}
-.eq-row span{font-size:13px;color:var(--muted)}
+@font-face{
+  font-family:"Spectator Math";
+  src:url("spectator-math.woff2") format("woff2");
+  font-display:swap;
+}
+#model math{font-family:"Spectator Math","Cambria Math",math;font-weight:400;letter-spacing:normal}
+#model p math{font-size:1.06em}
+.eq-stack{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:0 18px;margin:14px 0 18px}
+.eq-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:15px 0}
+.eq-row+.eq-row{border-top:1px solid var(--rule)}
+.eq-row math{font-size:20px;color:var(--ink)}
+@media(max-width:620px){
+  .eq-stack{padding-inline:12px}
+  .eq-row{flex-direction:column;align-items:flex-start;gap:10px}
+  .eq-row math{font-size:clamp(16px,4.75vw,20px)}
+}
+.eq-row span{font-size:14px;color:var(--ink-2)}
 
 /* task explorer */
 .tasks{display:grid;grid-template-columns:224px minmax(0,1fr);gap:22px}
@@ -675,6 +695,7 @@ h1{max-width:none;font-size:clamp(48px,6vw,76px);line-height:1;margin:0}
 }
 
 </style>
+<link rel="stylesheet" href="site.css">
 </head>
 <body id="top">
 
@@ -795,30 +816,30 @@ h1{max-width:none;font-size:clamp(48px,6vw,76px);line-height:1;margin:0}
     <a class="toc-brand" href="#top">State of Mind</a>
     <ul class="toc-inline" id="tocInline">
       <li><a href="#overview" data-sec="overview" aria-current="true">Overview</a></li>
-      <li><a href="#bench" data-sec="bench">Benchmark</a></li>
       <li><a href="#model" data-sec="model">Spectator</a></li>
-      <li><a href="#live" data-sec="live">Live Demo</a></li>
+      <li><a href="#live" data-sec="live">Simulator</a></li>
+      <li><a href="#bench" data-sec="bench">Benchmark</a></li>
       <li><a href="#results" data-sec="results">Results</a></li>
       <li><a href="#lab" data-sec="lab">Perturbations</a></li>
       <li><a href="#where" data-sec="where">Brain Maps</a></li>
-      <li><a href="#cite" data-sec="cite">Cite</a></li>
+      <li><a href="#cite" data-sec="cite">Resources</a></li>
     </ul>
     <button class="toggle" id="tocToggle" aria-expanded="false" aria-controls="tocList">
       <span class="cur" id="tocCur">Overview</span>
       <svg class="chev" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m2 4 4 4 4-4"/></svg>
     </button>
-    <a class="toc-cta" href="#live">Live Demo →</a>
+
   </div>
   <ol id="tocList">
-    <li><a href="#overview"><span>§1</span>Overview</a></li>
-    <li><a href="#bench"><span>§2</span>BrainStateBench</a></li>
-    <li><a href="#model"><span>§3</span>Spectator</a></li>
-    <li><a href="#live"><span>§4</span>Live Simulator</a></li>
-    <li><a href="#results"><span>§5</span>Results</a></li>
-    <li><a href="#lab"><span>§6</span>Perturbations</a></li>
-    <li><a href="#where"><span>§7</span>Brain Maps</a></li>
-    <li><a href="#cite"><span>§8</span>Citation</a></li>
-  </ol>
+      <li><a href="#overview"><span>§1</span>Overview</a></li>
+      <li><a href="#model"><span>§2</span>Spectator</a></li>
+      <li><a href="#live"><span>§3</span>Simulator</a></li>
+      <li><a href="#bench"><span>§4</span>Benchmark</a></li>
+      <li><a href="#results"><span>§5</span>Results</a></li>
+      <li><a href="#lab"><span>§6</span>Perturbations</a></li>
+      <li><a href="#where"><span>§7</span>Brain Maps</a></li>
+      <li><a href="#cite"><span>§8</span>Resources</a></li>
+    </ol>
   <div class="toc-progress" id="tocProgress" aria-hidden="true"></div>
 </nav>
 
@@ -826,28 +847,194 @@ h1{max-width:none;font-size:clamp(48px,6vw,76px);line-height:1;margin:0}
 <section id="overview">
   <div class="col">
     <div class="sec-label">§1 Overview</div>
-    <h2>Matching stimulus responses does not test brain state</h2>
-    <p>Watch the same movie twice and your brain responds differently each time: the stimulus is identical, your <b>state of mind</b> is not. Standard output metrics miss this because matching the shared stimulus response already scores high—even for models that never read the brain.</p>
-    <p>We cast naturalistic fMRI as a world-modeling loop—incoming <span class="sm">stimuli</span> as action, <span class="ob">fMRI</span> as observation, latent <span class="st">state</span> tracking individual dynamics—and introduce <b>BrainStateBench</b> alongside <b>Spectator</b>, a linear two-timescale latent world model trained with JEPA.</p>
-    <div class="findings" aria-label="Main findings">
-      <div class="findings-title">Key Findings</div>
+    <h2>Why do we need a brain world model?</h2>
+    <p>A film tells us what a viewer sees and hears. To predict how their brain will respond next, what else do we need to know about the viewer?</p>
+  </div>
+  <div class="wide">
+    <div class="questions">
+      <article>
+        <strong>Modeling</strong>
+        <h3>What should the model remember?</h3>
+        <p>Recent fMRI captures fast changes. A longer history carries context that persists across scenes.</p>
+        <a href="#model">Spectator →</a>
+        <p>Learn a latent state at both timescales, advance it with the movie, and update it as new scans arrive.</p>
+      </article>
+      <article>
+        <strong>Evaluation</strong>
+        <h3>How can we tell what it learned?</h3>
+        <p>Viewers respond alike to parts of a film. A model can predict that shared response from the movie alone.</p>
+        <a href="#bench">BrainStateBench →</a>
+        <p>Probe the latent state for what it retains about a viewing, how far it predicts, and how it uses new scans.</p>
+      </article>
+    </div>
+    <figure class="img-frame"><img src="assets/fig1.webp" alt="Figure 1 of the paper: existing approaches versus Spectator and BrainStateBench" width="1600" height="461"></figure>
+    <p class="caption"><b>Figure 1.</b> Prior encoders keep no brain state or skip updates (left). Spectator infers, predicts, and updates a two-timescale state, which BrainStateBench probes directly (right).</p>
+  </div>
+  <div class="col">
+    <div class="findings" aria-label="Key findings">
+      <div class="findings-title">Key findings · Algonauts 2025</div>
       <ol>
-        <li><span class="fn">01</span><span><b>Standard output metrics miss brain state.</b> Models that never read the brain still score high on output alignment while scoring <b>0%</b> on trial-specific brain state.</span></li>
-        <li><span class="fn">02</span><span><b>A linear latent world model beats nonlinear baselines.</b> Spectator doubles the best baseline on State (<b>5.5%</b> vs. 2.6%), leads on Updating (<b>20.3%</b> vs. 13.4%), and stays stable over 5-minute rollouts where a Transformer diverges.</span></li>
-        <li><span class="fn">03</span><span><b>Stimuli and brain state act on distinct systems.</b> Stimuli drive shared sensory regions, whereas inferred brain state improves forecasts cortex-wide—outweighing stimulus drive in <b>59%</b> of the cortex, especially in association hubs.</span></li>
+        <li><span class="fn">01</span><span><b>A model can predict brain activity without tracking the viewer’s state.</b> A model that saw only the movie ranked second at matching recorded brain activity. It predicted the same response both times a person watched a scene, even when their brain activity differed.</span></li>
+        <li><span class="fn">02</span><span><b>Spectator’s linear world model outperformed all six baselines.</b> With three minutes of fMRI, Spectator captured differences between viewings most accurately. It also made the best forecasts for the next minute, both with and without new scans.</span></li>
+        <li><span class="fn">03</span><span><b>Brain state improves forecasts across the cortex.</b> In 59% of cortical regions, knowing the viewer’s starting brain state improved predictions more than knowing what came next in the movie.</span></li>
       </ol>
     </div>
   </div>
+</section>
+
+<section id="model" class="reveal">
+  <div class="col">
+    <div class="sec-label">§2 Spectator</div>
+    <h2>How Spectator predicts in latent space</h2>
+    <p>Spectator encodes the last 7.5 s of fMRI into a <span class="st">fast state</span> <math><msub><mi>f</mi><mi>t</mi></msub></math> and pools three minutes of fast states into a <span class="st">slow state</span> <math><msub><mi>u</mi><mi>t</mi></msub></math>. It combines them into a latent state <math><msub><mi>s</mi><mi>t</mi></msub><mo>=</mo><mo>[</mo><msub><mi>f</mi><mi>t</mi></msub><mo>;</mo><msub><mi>u</mi><mi>t</mi></msub><mo>]</mo></math> and uses movie features to predict how that state evolves.</p>
+    <div class="eq-stack" role="group" aria-label="Spectator equations">
+      <div class="eq-row">
+        <math>
+          <msub><mi>f</mi><mi>t</mi></msub><mo>=</mo>
+          <msub><mi>W</mi><mi>f</mi></msub>
+          <mo>[</mo><msub><mi>x</mi><mrow><mi>t</mi><mo>−</mo><mn>4</mn></mrow></msub><mo>;</mo>
+          <mo>…</mo><mo>;</mo><msub><mi>x</mi><mi>t</mi></msub><mo>]</mo>
+          <mo>+</mo><msub><mi>b</mi><mi>f</mi></msub>
+        </math>
+        <span>Fast state · last 7.5 s</span>
+      </div>
+      <div class="eq-row">
+        <math>
+          <msub><mi>u</mi><mrow><mi>t</mi><mo>,</mo><mi>i</mi></mrow></msub><mo>=</mo>
+          <msub><mo>∑</mo><mi>ℓ</mi></msub>
+          <msub><mi>w</mi><mrow><mi>i</mi><mi>ℓ</mi></mrow></msub><mspace width="0.16em"/>
+          <msub><mi>f</mi><mrow><mi>t</mi><mo>−</mo><mi>ℓ</mi><mo>,</mo><mi>i</mi></mrow></msub>
+        </math>
+        <span>Slow state · learned lags over 3 min</span>
+      </div>
+      <div class="eq-row">
+        <math>
+          <msub><mover accent="true"><mi>s</mi><mo>^</mo></mover><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub>
+          <mo>=</mo><msub><mover accent="true"><mi>s</mi><mo>^</mo></mover><mi>t</mi></msub>
+          <mo>+</mo><mi>W</mi><mo>[</mo>
+          <msub><mover accent="true"><mi>s</mi><mo>^</mo></mover><mi>t</mi></msub><mo>;</mo>
+          <msub><mover accent="true"><mi>a</mi><mo>¯</mo></mover><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub>
+          <mo>;</mo><mn>1</mn><mo>]</mo>
+        </math>
+        <span>Linear latent rollout</span>
+      </div>
+    </div>
+    <p>Spectator learns by predicting 40 future latent states. Its training target comes from a moving average of the encoder (JEPA). Once the encoder is frozen, ridge regression gives a closed-form solution for <math><mi>W</mi></math>.</p>
+  </div>
   <div class="wide">
-    <figure class="img-frame"><img src="assets/fig1.webp" alt="Figure 1 of the paper: existing approaches versus Spectator and BrainStateBench" width="1600" height="461"></figure>
-    <p class="caption"><b>Figure 1.</b> Prior encoders keep no brain state or skip updates (left). Spectator infers, predicts, and updates a two-timescale state, which BrainStateBench probes directly (right).</p>
+    <figure class="img-frame"><img src="assets/fig2.webp" alt="Figure 2 of the paper: Spectator architecture and training" width="990" height="590" style="width:100%;max-width:780px;margin:0 auto"></figure>
+    <p class="caption"><b>Figure 2.</b> Spectator architecture and JEPA training: 7.5 s fast states are pooled over 3 minutes into a slow state, and the linear predictor rolls forward in latent space against a stop-gradient target encoder.</p>
+  </div>
+</section>
+
+<section id="live" class="reveal">
+  <div class="col">
+    <div class="sec-label">§3 Live Simulator</div>
+    <h2>What changes Spectator’s prediction?</h2>
+    <p>Choose an experiment to compare two forecasts of the same minute of <em>Friends</em>, or launch the simulator to explore both clips. Spectator runs in your browser using recorded fMRI and movie features (24.5 MB on first use).</p>
+  </div>
+  <div class="wide">
+    <div class="frame" id="sim">
+      <div class="guideTop">
+        <strong>Guided experiments</strong>
+        <button class="quiet" id="expandSim" type="button" aria-pressed="false" hidden>Full screen ⤢</button>
+      </div>
+      <div id="experiments" role="group" aria-label="Guided experiments">
+        <button data-guide="swap" aria-pressed="false">Swap brain states</button>
+        <button data-guide="off" aria-pressed="false">Remove the stimulus</button>
+        <button data-guide="scan" aria-pressed="false">Reveal four scans</button>
+      </div>
+      <div id="guidePanel" hidden>
+        <div class="guideTop"><span id="guideInstruction"></span><button id="free" class="quiet">Free play</button></div>
+        <div class="comparison">
+          <div>Original <b id="baseScore">–</b></div>
+          <div><span id="trialLabel"></span> <b id="trialScore">–</b></div>
+          <div>Difference <b id="diffScore">–</b></div>
+        </div>
+        <progress id="guideProgress" max="40" value="0" aria-label="Experiment progress"></progress>
+        <p id="guideStatus" role="status"></p>
+      </div>
+      <div id="simLoading">
+        <div class="sim-poster" style="width:100%">
+          <div class="sim-poster-brains">
+            <img src="assets/brain_b_lat.webp" alt="Left hemisphere lateral preview">
+            <img src="assets/brain_b_med.webp" alt="Left hemisphere medial preview">
+          </div>
+          <h3>Interactive 3D Cortical Simulator</h3>
+          <p>Recorded fMRI alongside Spectator's live rollout on held-out clips from <em>Friends</em> and <em>The Wolf of Wall Street</em>.</p>
+          <button type="button" class="sim-launch" id="simLaunchBtn">▶ Launch simulator</button>
+        </div>
+      </div>
+
+      <div id="simUI" hidden>
+        <div class="simgrid">
+          <div class="simcol">
+            <div class="simbox">
+              <h4>Stimulus <span id="simTime" style="text-transform:none;letter-spacing:0;font-weight:400"></span></h4>
+              <canvas id="simScreen" width="640" height="360" aria-label="The current clip's title and how much its movie features change frame to frame"></canvas>
+              <div class="simnow"><span>Now: <b id="simNow"></b></span></div>
+              <div id="simClips"></div>
+              <div style="display:flex;gap:6px;margin-top:8px"><button class="simtog" id="simMovie" aria-pressed="false" title="Sets the stimulus term to zero">Stimulus input off</button></div>
+            </div>
+            <div class="simbox">
+              <h4>Interact</h4>
+              <div class="seg sim-mode" id="simMode" role="group" aria-label="Rollout mode"></div>
+              <p class="sim-mode-note" id="simModeNote">Auto-feeds 1 real fMRI scan every ~12 s (closed-loop)</p>
+              <button class="act primary" id="simScan"><b>Reveal 1 real scan <span class="kbd">S</span></b><span>Feed sub-01's recorded fMRI at this frame</span></button>
+              <button class="act" id="simSwap" style="margin-bottom:0"><b>Swap to sub-02's brain</b><span>Use another viewer's 3-min fMRI history</span></button>
+            </div>
+            <div class="simbox">
+              <h4>Playback <span class="livetag"><span class="dot"></span><span id="simClock"></span></span></h4>
+              <div class="seg" id="simSpeed" role="group" aria-label="Speed" style="margin-bottom:8px"></div>
+              <div style="display:flex;gap:6px"><button class="simtog" id="simPause" aria-pressed="false">Pause</button><button class="simtog" id="simReset">Reset</button></div>
+              <details><summary>Performance</summary><div class="sim-perf"><span>step <span id="simStep">–</span></span><span>60 s fc <span id="simFc">–</span></span><span id="simFps">–</span></div></details>
+            </div>
+          </div>
+          <div class="simcol">
+            <div class="brainwrap">
+              <div class="simbar"><div class="seg" id="simView" role="group" aria-label="View"></div><div class="seg" id="simRow" role="group" aria-label="Bottom row"></div></div>
+              <div class="brain-heading">
+                <div class="rowlbl"><b>Measured</b> · recorded fMRI</div>
+                <div class="sim-status" id="simStatus" hidden></div>
+              </div>
+              <div class="brain-stage">
+                <canvas id="simBrain" aria-label="Recorded fMRI (top) and Spectator's prediction (bottom) on left and right hemispheres; drag to rotate, hover to inspect, click to select network"></canvas>
+                <div class="rowlbl" id="simLblB"><b id="simRowName">Prediction</b> · <span id="simRowSub">Spectator rollout</span></div>
+                <div class="sim-tip" id="simTip" hidden></div>
+                <div class="flash" id="simFlash"></div>
+              </div>
+              <div class="brain-footer">
+                <div class="brain-hint">Drag to rotate · <span class="mouse-hint">hover parcel · click to plot · dbl-click reset</span><span class="touch-hint">tap a region to plot</span></div>
+                <div class="cmap"><span>−</span><span class="g"></span><span>+ BOLD, <span id="simCmapLbl"></span></span></div>
+              </div>
+            </div>
+            <div class="sim-telemetry" aria-label="Live telemetry">
+              <div class="tchip" title="Live score (1 − MSE / Var, %) over up to 60 seconds since the last change. Appears after 10 frames."><span id="simScoreLbl">Updating score</span><b id="simSkill">–</b></div>
+              <div class="tchip" title="Spatial Pearson correlation between measured and predicted parcels on this frame"><span>Spatial r (frame)</span><b id="simR">–</b></div>
+              <div class="tchip"><span>Since last scan</span><b id="simSince">–</b></div>
+              <div class="tchip"><span>State / Stimulus</span><b id="simShare">–</b><div class="share"><span class="s" id="simShS"></span><span class="a" id="simShA"></span></div></div>
+            </div>
+            <div class="simbox">
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin-bottom:6px"><div class="seg" id="simRegion" role="group" aria-label="Region"></div>
+                <div class="legend"><span><i style="background:var(--obs)"></i>measured</span><span><i style="background:var(--ink)"></i>prediction</span><span><i style="background:repeating-linear-gradient(90deg,var(--state) 0 4px,transparent 4px 7px)"></i>forecast</span><span><i style="background:var(--neg)"></i>swap</span></div></div>
+              <canvas id="simChart" aria-label="Region activity, past minute and forecast for the next minute"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="caption"><b>Live simulator.</b> Drag to rotate the brain. <span class="mouse-hint">Hover to inspect regions or click to plot a network.</span><span class="touch-hint">Tap a region to plot its network.</span> Select Error to see prediction minus measurement. Orange indicates overprediction and blue indicates underprediction.</p>
+    <details class="simNotes"><summary>How to interpret the scores</summary>
+      <p>Each experiment starts from the same point in the clip. The original forecast uses viewer 01’s history and the movie, with no further scans. Scores compare squared prediction error with error from predicting the mean. Higher is better. Differences are in percentage points (pp).</p>
+      <p>These are single-clip examples. Differences use unrounded scores. The benchmark averages many forecasts. Free play shows up to 60 s since the last change, and automatic updating feeds one scan roughly every 12 s. The benchmark supplies four scans per minute.</p>
+    </details>
   </div>
 </section>
 
 <section id="bench" class="reveal">
   <div class="col">
-    <div class="sec-label">§2 Benchmark</div>
-    <h2>BrainStateBench evaluates State, Forecast, and Updating directly</h2>
+    <div class="sec-label">§4 BrainStateBench</div>
+    <h2>What does the latent state capture?</h2>
     <p>A frozen linear probe maps each model's latent state to whole-brain fMRI, scoring 60 s rollouts across three tasks.</p>
   </div>
   <div class="wide">
@@ -894,120 +1081,11 @@ h1{max-width:none;font-size:clamp(48px,6vw,76px);line-height:1;margin:0}
   </div>
 </section>
 
-<section id="model" class="reveal">
-  <div class="col">
-    <div class="sec-label">§3 Method</div>
-    <h2>A linear two-timescale latent world model trained with JEPA</h2>
-    <p>Spectator encodes the last 7.5 s of fMRI into a <span class="st">fast state</span> f<sub>t</sub>, pools 3 minutes via learned lags into a <span class="st">slow state</span> u<sub>t</sub>, and advances s<sub>t</sub> = [f<sub>t</sub>; u<sub>t</sub>] linearly under multimodal stimulus features:</p>
-    <div class="eq-stack" role="group" aria-label="Spectator equations">
-      <div class="eq-row"><code>f<sub>t</sub> = W<sub>f</sub> [x<sub>t−4</sub>; …; x<sub>t</sub>] + b<sub>f</sub></code><span>fast state · last 7.5 s</span></div>
-      <div class="eq-row"><code>u<sub>t,i</sub> = Σ<sub>ℓ</sub> w<sub>iℓ</sub> f<sub>t−ℓ,i</sub></code><span>slow state · 180 s learned lags</span></div>
-      <div class="eq-row"><code>ŝ<sub>t+1</sub> = ŝ<sub>t</sub> + W [ŝ<sub>t</sub>; ā<sub>t+1</sub>; 1]</code><span>linear latent rollout</span></div>
-    </div>
-    <p>Both components are trained with a 40-step EMA-target JEPA loss; once the encoder is frozen, W admits a closed-form ridge solution.</p>
-  </div>
-  <div class="wide">
-    <figure class="img-frame"><img src="assets/fig2.webp" alt="Figure 2 of the paper: Spectator architecture and training" width="990" height="590" style="width:100%;max-width:780px;margin:0 auto"></figure>
-    <p class="caption"><b>Figure 2.</b> Spectator architecture and JEPA training: 7.5 s fast states are pooled over 3 minutes into a slow state, and the linear predictor rolls forward in latent space against a stop-gradient target encoder.</p>
-  </div>
-  <div class="wide">
-    <div class="frame">
-      <div class="fighead"><p class="figtitle">Decompose forecast into brain state and stimulus</p><div class="seg" id="leadSeg" role="group" aria-label="Seconds ahead"></div></div>
-      <div class="seg" id="decompNet" role="group" aria-label="Network shown" style="margin-bottom:8px"></div>
-      <canvas id="decompCanvas" role="img" aria-label="A real Spectator forecast split exactly into its state term and its stimulus term"></canvas>
-      <div class="sharebar" aria-live="polite"><span class="s" id="shareS"></span><span class="a" id="shareA"></span></div>
-      <div class="legend" style="margin-top:10px"><span><i style="background:var(--obs)"></i>measured</span><span><i style="background:var(--state)"></i>state term</span><span><i style="background:var(--stim)"></i>stimulus term</span><span><i style="background:repeating-linear-gradient(90deg,var(--ink) 0 4px,transparent 4px 7px)"></i>sum = forecast</span></div>
-    </div>
-  </div>
-</section>
-
-<!-- LIVE SIMULATOR: placed right after §3 Method, clean prose, dark poster gate + dark 3D cortex stage -->
-<section id="live" class="reveal">
-  <div class="col">
-    <div class="sec-label">§4 Live Simulator</div>
-    <h2>Explore Spectator's rollouts</h2>
-    <p>Run the trained Spectator model on held-out naturalistic fMRI—switch clips, compare closed-loop scan updating against open-loop forecasting, or swap in another viewer's brain history.</p>
-  </div>
-  <div class="wide">
-    <div class="frame" id="sim">
-      <div id="simLoading">
-        <div class="sim-poster" style="width:100%">
-          <div class="sim-poster-brains">
-            <img src="assets/brain_b_lat.webp" alt="Left hemisphere lateral preview">
-            <img src="assets/brain_b_med.webp" alt="Left hemisphere medial preview">
-          </div>
-          <h3>Interactive 3D Cortical Simulator</h3>
-          <p>Recorded fMRI alongside Spectator's live rollout on held-out clips from <em>Friends</em> and <em>The Wolf of Wall Street</em>.</p>
-          <button type="button" class="sim-launch" id="simLaunchBtn">▶ Launch simulator</button>
-        </div>
-      </div>
-
-      <div id="simUI" hidden>
-        <div class="simgrid">
-          <div class="simcol">
-            <div class="simbox">
-              <h4>Stimulus <span id="simTime" style="text-transform:none;letter-spacing:0;font-weight:400"></span></h4>
-              <canvas id="simScreen" width="640" height="360" aria-label="The current clip's title and how much its movie features change frame to frame"></canvas>
-              <div class="simnow"><span>Now: <b id="simNow"></b></span></div>
-              <div id="simClips"></div>
-              <div style="display:flex;gap:6px;margin-top:8px"><button class="simtog" id="simMovie" aria-pressed="false" title="Sets the stimulus term to zero">Stimulus input off</button></div>
-            </div>
-            <div class="simbox">
-              <h4>Interact</h4>
-              <div class="seg sim-mode" id="simMode" role="group" aria-label="Rollout mode"></div>
-              <p class="sim-mode-note" id="simModeNote">Auto-feeds 1 real fMRI scan every ~12 s (closed-loop)</p>
-              <button class="act primary" id="simScan"><b>Reveal 1 real scan <span class="kbd">S</span></b><span>Feed sub-01's recorded fMRI at this frame</span></button>
-              <button class="act" id="simSwap" style="margin-bottom:0"><b>Swap to sub-02's brain</b><span>Use another viewer's 3-min fMRI history</span></button>
-            </div>
-            <div class="simbox">
-              <h4>Playback <span class="livetag"><span class="dot"></span><span id="simClock"></span></span></h4>
-              <div class="seg" id="simSpeed" role="group" aria-label="Speed" style="margin-bottom:8px"></div>
-              <div style="display:flex;gap:6px"><button class="simtog" id="simPause" aria-pressed="false">Pause</button><button class="simtog" id="simReset">Reset</button></div>
-              <div class="sim-perf"><span>step <span id="simStep">–</span></span><span>60 s fc <span id="simFc">–</span></span><span id="simFps">–</span></div>
-            </div>
-          </div>
-          <div class="simcol">
-            <div class="brainwrap">
-              <div class="simbar"><div class="seg" id="simView" role="group" aria-label="View"></div><div class="seg" id="simRow" role="group" aria-label="Bottom row"></div></div>
-              <div class="brain-heading">
-                <div class="rowlbl"><b>Measured</b> · recorded fMRI</div>
-                <div class="sim-status" id="simStatus" hidden></div>
-              </div>
-              <div class="brain-stage">
-                <canvas id="simBrain" aria-label="Recorded fMRI (top) and Spectator's prediction (bottom) on left and right hemispheres; drag to rotate, hover to inspect, click to select network"></canvas>
-                <div class="rowlbl" id="simLblB"><b id="simRowName">Prediction</b> · <span id="simRowSub">Spectator rollout</span></div>
-                <div class="sim-tip" id="simTip" hidden></div>
-                <div class="flash" id="simFlash"></div>
-              </div>
-              <div class="brain-footer">
-                <div class="brain-hint">Drag to rotate · <span class="mouse-hint">hover parcel · click to plot · dbl-click reset</span><span class="touch-hint">tap a region to plot</span></div>
-                <div class="cmap"><span>−</span><span class="g"></span><span>+ BOLD, <span id="simCmapLbl"></span></span></div>
-              </div>
-            </div>
-            <div class="sim-telemetry" aria-label="Live telemetry">
-              <div class="tchip" title="Live score (1 − MSE / Var, %) over up to 60 seconds since the last change. Appears after 10 frames."><span id="simScoreLbl">Updating score</span><b id="simSkill">–</b></div>
-              <div class="tchip" title="Spatial Pearson correlation between measured and predicted parcels on this frame"><span>Spatial r (frame)</span><b id="simR">–</b></div>
-              <div class="tchip"><span>Since last scan</span><b id="simSince">–</b></div>
-              <div class="tchip"><span>State / Stimulus</span><b id="simShare">–</b><div class="share"><span class="s" id="simShS"></span><span class="a" id="simShA"></span></div></div>
-            </div>
-            <div class="simbox">
-              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin-bottom:6px"><div class="seg" id="simRegion" role="group" aria-label="Region"></div>
-                <div class="legend"><span><i style="background:var(--obs)"></i>measured</span><span><i style="background:var(--ink)"></i>prediction</span><span><i style="background:repeating-linear-gradient(90deg,var(--state) 0 4px,transparent 4px 7px)"></i>forecast</span><span><i style="background:var(--neg)"></i>swap</span></div></div>
-              <canvas id="simChart" aria-label="Region activity, past minute and forecast for the next minute"></canvas>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <p class="caption"><b>Live simulator.</b> Drag to rotate the brain. <span class="mouse-hint">Hover to inspect regions or click to plot a network.</span><span class="touch-hint">Tap a region to plot its network.</span> Video frames are omitted for copyright.</p>
-  </div>
-</section>
-
 <section id="results" class="reveal">
   <div class="col">
     <div class="sec-label">§5 Results</div>
-    <h2>Spectator outperforms nonlinear baselines and scales with brain history</h2>
-    <p>Evaluated against six baselines—stimulus-only encoders (TRIBE v2, MIRAGE), a linear forecaster, Kalman modeling (IPSID), and prior brain world models (NeuroWorld, BrainVista)—on Algonauts 2025 and HCP 7T.</p>
+    <h2>How much does a longer brain history help?</h2>
+    <p>On Algonauts 2025, increasing the history from 7.5 seconds to 3 minutes raises Spectator’s State score from 1.1% to 5.5%. Compare it with six baselines, then switch to HCP 7T to see how the models perform on another cohort.</p>
   </div>
   <div class="wide">
     <div class="frame">
@@ -1029,7 +1107,7 @@ h1{max-width:none;font-size:clamp(48px,6vw,76px);line-height:1;margin:0}
       <div class="chart pre" id="lbChart" aria-live="polite"></div>
       <p class="callout" id="lbNote"></p>
     </div>
-    <p class="caption"><b>Leaderboard.</b> Switch between Algonauts 2025 and HCP 7T, metric, and fMRI history length.</p>
+    <p class="caption"><b>Leaderboard.</b> Task scores are percentages. Correlation is unitless. HCP 7T and correlation scores use the 180 s setting.</p>
   </div>
 
   <div class="wide">
@@ -1054,8 +1132,8 @@ h1{max-width:none;font-size:clamp(48px,6vw,76px);line-height:1;margin:0}
 <section id="lab" class="reveal">
   <div class="col">
     <div class="sec-label">§6 Perturbations</div>
-    <h2>Input perturbations reveal failures that standard output metrics miss</h2>
-    <p>Altering a single test-time input while keeping Spectator fixed leaves a distinct signature on BrainStateBench, whereas standard output alignment (r) barely moves.</p>
+    <h2>What breaks when an input changes?</h2>
+    <p>With both inputs intact, output correlation is 0.349. Removing the stimulus, removing fMRI or swapping viewers yields similar correlations (<i>r</i> = 0.224–0.253), yet State scores range from −5.1% to 5.5%. Change one input to see which predictions suffer.</p>
   </div>
   <div class="wide">
     <div class="frame">
@@ -1081,15 +1159,46 @@ h1{max-width:none;font-size:clamp(48px,6vw,76px);line-height:1;margin:0}
         </div>
       </div>
     </div>
-    <p class="caption"><b>Test-time input perturbations.</b> One input is altered at a time; vertical marks show full-input scores.</p>
+    <p class="caption"><b>Test-time input perturbations.</b> Vertical marks show the scores with both inputs intact.</p>
   </div>
 </section>
 
 <section id="where" class="reveal">
   <div class="col">
     <div class="sec-label">§7 Brain Maps</div>
-    <h2>Stimulus drives sensory cortex; latent state dominates association hubs</h2>
-    <p>Stimuli primarily drive shared sensory and language regions where viewers respond alike, whereas inferred brain state improves forecasts across the entire cortex—peaking in prefrontal and parietal association hubs where individuals diverge.</p>
+    <h2>When does brain state matter?</h2>
+    <p>At the start of a forecast, the inferred brain state accounts for most of the variation in Spectator’s predictions. Around 17 seconds ahead, the stimulus takes the larger share.</p>
+  </div>
+  <div class="wide">
+    <div class="frame" id="timeline">
+      <div class="guideTop"><label for="lead">Forecast horizon</label><output id="seconds" for="lead"></output></div>
+      <input type="range" id="lead" min="0" max="39" value="9" step="1">
+      <div class="ticks"><span>1.5 s</span><span>≈ 30 s</span><span>59.6 s</span></div>
+      <div class="grid2">
+        <div>
+          <p class="figtitle">Component variance across the cortex</p>
+          <div class="shares"><span id="shareS"></span><span id="shareA"></span></div>
+          <svg id="area" viewBox="0 0 390 174" role="img" aria-label="State share falls from 95% to 13% over one minute."></svg>
+        </div>
+        <div class="spatial">
+          <p class="figtitle">State share by region · left hemisphere</p>
+          <canvas id="spatial" width="640" height="410" aria-label="Lateral cortex colored by state contribution"></canvas>
+          <div class="mapScale">0% <i></i> 100%</div>
+          <div id="parcelInfo">Tap or hover over a region to inspect it</div>
+        </div>
+      </div>
+      <p class="mini">State share is the variance of the state term divided by the sum of the state and stimulus variances across forecast starts. The curve sums variances over all parcels before division. The maps below show how each component affects accuracy.</p>
+      <details id="example"><summary>See both terms in one forecast</summary>
+      <p class="mini">Select a network. The vertical band follows the horizon above. The two colored terms add up to the forecast for this example.</p>
+      <div class="seg" id="decompNet" role="group" aria-label="Network shown" style="margin-bottom:8px"></div>
+      <canvas id="decompCanvas" role="img" aria-label="A real Spectator forecast split exactly into its state term and its stimulus term"></canvas>
+      <div class="legend" style="margin-top:10px"><span><i style="background:var(--obs)"></i>measured</span><span><i style="background:var(--state)"></i>state term</span><span><i style="background:var(--stim)"></i>stimulus term</span><span><i style="background:repeating-linear-gradient(90deg,var(--ink) 0 4px,transparent 4px 7px)"></i>sum = forecast</span></div>
+      </details>
+    </div>
+  </div>
+  <div class="col">
+    <h2>Where does brain state matter?</h2>
+    <p>Across the full minute, how much more accurate is the forecast when we include each input? Stimulus helps most in sensory regions where viewers respond alike. Brain state helps across the cortex, with the largest gains in association regions.</p>
   </div>
   <div class="wide">
     <div class="frame">
@@ -1105,20 +1214,44 @@ h1{max-width:none;font-size:clamp(48px,6vw,76px);line-height:1;margin:0}
           <p class="mini" id="brainText" style="margin:12px 0 0"></p>
         </div>
         <div>
-          <div class="fighead"><p class="figtitle">Gain by how much people agree</p><button class="replay" id="tertReplay"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9M2.5 2.5v3h3"/></svg>Replay</button></div>
+          <div class="fighead"><p class="figtitle">Gain by similarity across viewers</p><button class="replay" id="tertReplay"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9M2.5 2.5v3h3"/></svg>Replay</button></div>
           <div class="chart" id="tertChart"></div>
-          <p class="mini" style="margin:12px 0 0">Stimulus gain tracks inter-subject correlation (r = 0.92); state gain stays at 5–7 points everywhere and exceeds stimulus gain in 59% of parcels.</p>
+          <p class="mini" style="margin:12px 0 0">Stimulus gain tracks inter-subject correlation (<i>r</i> = 0.92). Mean state gain is 5–7 points in each group and exceeds stimulus gain in 59% of parcels.</p>
         </div>
       </div>
     </div>
-    <p class="caption"><b>Forecast gain across the brain.</b> Adding stimulus vs. latent state across cortical regions (left) and grouped by how much viewers agree (right).</p>
+    <p class="caption"><b>Forecast gain across the brain.</b> Each map shows the change in Forecast score in percentage points across the full minute. The color scales differ between inputs.</p>
   </div>
 </section>
 
 <section id="cite" class="reveal">
   <div class="col">
-    <div class="sec-label">§8 Citation</div>
-    <h2>BibTeX</h2>
+    <div class="sec-label">§8 Resources &amp; Citation</div>
+    <h2>Run Spectator and BrainStateBench</h2>
+    <div class="quick">
+      <p>Start with Python 3.11 in a fresh environment. Run these commands to set up the <a href="https://github.com/yuxiangwei0808/State-of-Mind">project repository</a>.</p>
+      <pre>git clone https://github.com/yuxiangwei0808/State-of-Mind.git
+cd State-of-Mind
+python -m pip install -r state_of_mind/requirements-dev.txt
+python -m pip install huggingface_hub</pre>
+      <details open><summary>Verify a pretrained forecast</summary>
+        <p>Download the <a href="https://huggingface.co/stanjsx/Spectator">released weights and scores</a>. Check that the frozen model reproduces its reference forecast without downloading the raw datasets.</p>
+        <pre>hf download stanjsx/Spectator --local-dir outputs
+python -m pytest -q tests/test_spectator.py -k frozen_model</pre>
+      </details>
+      <details><summary>Evaluate your own model</summary>
+        <p>Follow the <a href="https://github.com/yuxiangwei0808/State-of-Mind/blob/main/DATA.md">data setup guide</a> for Algonauts 2025. Try the <a href="https://github.com/yuxiangwei0808/State-of-Mind/blob/main/examples/persistence.py">example predictor</a>, then substitute your model’s file and class.</p>
+        <pre>python -m state_of_mind.benchmark suite \
+  --dataset algonauts \
+  --model py:examples/persistence.py:DecayingPersistence \
+  --output outputs/my-results</pre>
+      </details>
+      <details><summary>Inspect published scores</summary>
+        <p>After the download above, generate a profile from the <a href="https://huggingface.co/stanjsx/Spectator/tree/main/benchmark-results">stored benchmark scores</a>.</p>
+        <pre>python -m state_of_mind.benchmark profile --output outputs/benchmark-results</pre>
+      </details>
+    </div>
+    <h3>Cite this paper</h3>
     <div class="bib-wrap">
 <pre class="bib" id="bib">@article{wei2026stateofmind,
   title   = {State of Mind: Learning and Evaluating World Models
@@ -1145,7 +1278,9 @@ h1{max-width:none;font-size:clamp(48px,6vw,76px);line-height:1;margin:0}
 <script src="figdata.js"></script>
 <script src="three.min.js" defer></script>
 <script src="mesh.js" defer></script>
-<script src="sim.js" defer></script>
+<script src="sim.js?v=2" defer></script>
+<script src="share.js" defer></script>
+<script src="site.js" defer></script>
 <script>
 document.addEventListener('DOMContentLoaded',()=>{
 "use strict";
@@ -1172,7 +1307,7 @@ const toc=$('toc'),tt=$('tocToggle'),prog=$('tocProgress');
 tt.onclick=()=>{const o=toc.dataset.open!=='true';toc.dataset.open=o;tt.setAttribute('aria-expanded',o);};
 document.querySelectorAll('#tocList a').forEach(a=>a.addEventListener('click',()=>{toc.dataset.open='false';tt.setAttribute('aria-expanded','false');}));
 const secs=[...document.querySelectorAll('main section[id]')];
-const names={overview:'Overview',bench:'Benchmark',model:'Spectator',live:'Live Demo',results:'Results',lab:'Perturbations',where:'Brain Maps',cite:'Citation'};
+const names={overview:'Overview',bench:'Benchmark',model:'Spectator',live:'Simulator',results:'Results',lab:'Perturbations',where:'Brain Maps',cite:'Resources'};
 const tocLinks=[...document.querySelectorAll('#tocInline a[data-sec]')];
 function onScroll(){
   let cur='overview';for(const s of secs){if(s.getBoundingClientRect().top<130)cur=s.id;}
@@ -1189,7 +1324,7 @@ const NETS=EP.networks,HN=0;const colOf=(a,n)=>a.map(r=>r[n]);
 const partName=r=>{const m=r.match(/movie10\/(figures|life|bourne|wolf)(\d+)\/run-0(\d)/);if(!m)return r;return ({figures:'Hidden Figures',life:'Life',bourne:'The Bourne Supremacy',wolf:'The Wolf of Wall Street'})[m[1]]+', part '+(+m[2])+(m[3]==='2'?' (second viewing)':'');};
 const shortPart=r=>partName(r).replace(', part',' pt.').replace(' (second viewing)',', 2nd viewing');
 const mmss=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
-/* ---------- task explorer (§2) ---------- */
+/* ---------- task explorer (§4) ---------- */
 const TS=$('taskSvg');
 const TASKS={
  state:{models:[['Spectator',5.5,'spectator'],['Linear forecaster',2.6,'linear'],['Stimulus-only (MIRAGE)',0.0,'mirage']],eq:'d<sub>t</sub> = x<sub>t</sub><sup>(1)</sup> − x<sub>t</sub><sup>(2)</sup>,&nbsp;&nbsp; State = 1 − Σ‖d<sub>t</sub> − d̂<sub>t</sub>‖² / Σ‖d<sub>t</sub>‖²',
@@ -1386,8 +1521,8 @@ function setupWorld(){
 }
 setupWorld();
 
-/* ---------- decomposition (§3) ---------- */
-const LEADS=[1.5,7.5,15,30,60],SHARE=[95,71,56,24,13];let leadIdx=0,dNet=0;
+/* ---------- decomposition (§7) ---------- */
+const LEADS=Object.keys(FIG.state_share_by_seconds).map(Number).sort((a,b)=>a-b);let leadIdx=9,dNet=0;
 const cv=$('decompCanvas'),ctx=cv.getContext('2d');
 function drawDecomp(){const d=Math.min(2,devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;cv.width=w*d;cv.height=h*d;ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
   const past=colOf(EP.history,dNet).slice(-30),meas=colOf(EP.measured,dNet),stT=colOf(EP.state_part,dNet),smT=colOf(EP.movie_part,dNet),tot=colOf(EP.spectator_forecast,dNet);
@@ -1398,19 +1533,25 @@ function drawDecomp(){const d=Math.min(2,devicePixelRatio||1),w=cv.clientWidth,h
   ctx.strokeStyle=C.rule;ctx.beginPath();ctx.moveTo(6,Yv(0));ctx.lineTo(w-6,Yv(0));ctx.stroke();
   const ln=(arr,off,col,lw,dash,alpha)=>{ctx.globalAlpha=alpha||1;ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.setLineDash(dash||[]);ctx.beginPath();arr.forEach((v,i)=>{const x=X(i+off),y=Yv(v);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;};
   ln(past,0,C.obs,2);ln(meas,30,C.obs,1.5,null,.45);ln(smT,30,C.stim,2);ln(stT,30,C.state,2);ln(tot,30,C.ink,1.4,[5,4]);
-  const xc=X(29+LEADS[leadIdx]/1.49);ctx.fillStyle='rgba(24,34,38,.10)';ctx.fillRect(xc-4,4,8,h-28);
+  const xc=X(30+leadIdx);ctx.fillStyle='rgba(24,34,38,.10)';ctx.fillRect(xc-4,4,8,h-28);
   ctx.fillStyle=C.muted;ctx.font='11px "JetBrains Mono", ui-monospace, monospace';ctx.textAlign='center';ctx.fillText('now',t0,h-6);if(xc-t0>44&&w-6-xc>50)ctx.fillText('+'+LEADS[leadIdx]+' s',xc,h-6);ctx.textAlign='right';ctx.fillText('+60 s',w-6,h-6);
   ctx.textAlign='left';ctx.fillText(NETNAME[NETS[dNet]]+', mean z',8,14);}
-function setLead(i){leadIdx=i;const s=SHARE[i];$('shareS').style.flexBasis=s+'%';$('shareA').style.flexBasis=(100-s)+'%';$('shareS').textContent=s+'% state';$('shareA').textContent=(100-s)+'%'+(100-s>=30?' stimulus':'');drawDecomp();}
-seg($('leadSeg'),LEADS.map(l=>'+'+l+' s'),0,setLead);setLead(0);
+function setLead(){
+  leadIdx=Number($('lead').value);
+  window.drawShares(leadIdx);
+  if($('example').open)drawDecomp();
+}
+$('lead').oninput=setLead;
+$('example').ontoggle=drawDecomp;
+setLead();
 seg($('decompNet'),NETS.map(k=>NETNAME[k]),0,i=>{dNet=i;drawDecomp();});
 
 /* ---------- leaderboard (§5) ---------- */
 function hbars(box,rows,opt){
   const w=Math.max(320,box.clientWidth),lw=Math.min(180,w*.32),rh=opt.rh||34,h=rows.length*rh+26;
-  const vals=rows.map(r=>r.v),mn=Math.min(0,...vals,opt.min??0),mx=Math.max(...vals,opt.max??0),x0=lw+12,x1=w-56,sx=v=>x0+(x1-x0)*(v-mn)/(mx-mn||1);
+  const vals=rows.map(r=>r.v),mn=Math.min(0,...vals,opt.min??0),mx=Math.max(...vals,opt.max??0),x0=lw+12,x1=w-63,sx=v=>x0+(x1-x0)*(v-mn)/(mx-mn||1);
   let s=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${opt.aria}">`;
-  (opt.ticks||[]).forEach(t=>{s+=`<line x1="${sx(t)}" x2="${sx(t)}" y1="2" y2="${h-20}" stroke="${C.rule}"/><text class="mut val" x="${sx(t)}" y="${h-4}" text-anchor="middle">${opt.fmt(t)}</text>`;});
+  (opt.ticks||[]).forEach(t=>{s+=`<line x1="${sx(t)}" x2="${sx(t)}" y1="2" y2="${h-20}" stroke="${C.rule}"/><text class="mut val" x="${sx(t)}" y="${h-4}" text-anchor="middle">${t}</text>`;});
   rows.forEach((r,i)=>{const y=6+i*rh,z=sx(0),xv=sx(r.v),bx=Math.min(z,xv),bw=Math.max(2,Math.abs(xv-z));
     s+=`<text x="${lw}" y="${y+16}" text-anchor="end" style="font-weight:${r.bold?600:400};fill:${r.bold?C.ink:C.muted}">${r.label}</text>`;
     s+=`<rect class="bar" x="${bx}" y="${y+3}" width="${bw}" height="18" rx="4" fill="${r.color}" style="transition-delay:${i*55}ms"/>`;
@@ -1498,7 +1639,7 @@ function renderLB(anim){const box=$('lbChart');const isR=metric===3,isHcp=datase
   const ticks=isHcp?(isR?[0,.05,.1,.15]:metric===2?[0,5,10,15]:[0,2,4,6]):(isR?[0,.1,.2,.3]:metric===1?[0,2,4,6]:[0,5,10,15,20]);
   const max=isHcp?(isR?.18:metric===2?17:7.2):(isR?.36:metric===1?6:21);
   const min=isHcp?0:(metric===1?-.6:0);
-  hbars(box,rows,{aria:(isHcp?'HCP 7T ':'Algonauts ')+MET[metric]+' by model',fmt:v=>isR?v.toFixed(3):v.toFixed(1),ticks,max,min});
+  hbars(box,rows,{aria:(isHcp?'HCP 7T ':'Algonauts ')+MET[metric]+' by model',fmt:v=>isR?v.toFixed(3):v.toFixed(1)+'%',ticks,max,min});
   if(anim)grow(box);else box.classList.remove('pre');
   const T_ALG={0:'Spectator gains 4.5 points of Forecast between 7.5 s and 180 s of history; the linear forecaster gains 1.2, and NeuroWorld loses ground beyond 120 s.',
    1:'Spectator rises fivefold from 1.1% at 7.5 s to 5.5% at 180 s—more than double the best baseline (2.6%). Stimulus-only encoders score exactly 0.',
@@ -1508,7 +1649,9 @@ function renderLB(anim){const box=$('lbChart');const isR=metric===3,isHcp=datase
    1:'On a repeated HCP 7T clip, Spectator leads at 6.2% State while stimulus-only encoders score 0.',
    2:'With four scans per minute on HCP 7T, Spectator reaches 15.7% Updating (+2.6 points over NeuroWorld) and 16.7% on unseen viewers.',
    3:'On HCP 7T, Spectator also ranks first on output correlation (r = 0.163).'};
-  $('lbNote').textContent=(isHcp?T_HCP:T_ALG)[metric];}
+  const ours=rows.find(r=>r.bold),other=rows.find(r=>!r.bold);
+  $('lbNote').textContent=hist===2 ? (isHcp?T_HCP:T_ALG)[metric] :
+    'With '+[7.5,120][hist]+' s of history, Spectator scores '+ours.v.toFixed(1)+'% on '+MET[metric]+'. The strongest baseline is '+other.label+' at '+other.v.toFixed(1)+'%.';}
 renderLB(false);$('lbReplay').onclick=()=>renderLB(true);
 const lbio=new IntersectionObserver(es=>{if(es[0].isIntersecting){renderLB(true);lbio.disconnect();}},{threshold:.3});lbio.observe($('lbChart'));
 
@@ -1680,6 +1823,16 @@ function startSim(){
 }
 const launchBtn=$('simLaunchBtn');
 if(launchBtn)launchBtn.onclick=startSim;
+$('experiments').onclick=e=>{
+  const btn=e.target.closest('[data-guide]');
+  if(!btn)return;
+  if(window.runGuide)window.runGuide(btn.dataset.guide);
+  else{
+    window.pendingGuide=btn.dataset.guide;
+    for(const item of $('experiments').children)item.setAttribute('aria-pressed',item===btn);
+    startSim();
+  }
+};
 });
 </script>
 </body>

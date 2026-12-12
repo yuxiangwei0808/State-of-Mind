@@ -1,6 +1,4 @@
-.review{display:flex;align-items:center;justify-content:center;gap:18px;font:500 13px/1.3 var(--sans);background:var(--state-soft);color:var(--state-d);padding:8px 10px}
-.review a,.questions a,.quick a{color:var(--state-d);text-underline-offset:3px}
-.review a{border-left:1px solid #14747a55;padding-left:18px}
+.questions a,.quick a{color:var(--state-d);text-underline-offset:3px}
 .toc-inline{gap:0;margin-right:0}
 .toc-inline a{font-size:14px;border-radius:0;padding:9px}
 .toc-inline a[aria-current=true]{background:none;box-shadow:inset 0 -2px var(--state)}
@@ -88,8 +86,6 @@ html.locked,html:has(#viewer[open]){overflow:hidden}
   .comparison b{font-size:clamp(14px,4vw,18px)}
   .shares{font-size:15px}
   #seconds{font-size:14px}
-  .review{font-size:12px;gap:10px}
-  .review a{padding-left:10px}
   main .simbox .seg button{padding-inline:6px}
   main .brainwrap .simbar .seg button{font-size:12px;padding-inline:5px}
   #simRow{justify-content:center}
